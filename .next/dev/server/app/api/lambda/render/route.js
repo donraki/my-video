@@ -1,0 +1,13 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/lambda/render/route.js")
+R.c("server/chunks/[externals]_node_async_hooks_1z12hbx6wk8cd._.js")
+R.c("server/chunks/node_modules_next_0ythe_fk-de9b._.js")
+R.c("server/chunks/node_modules_@opentelemetry_api_build_esm_108lxui_akhpk._.js")
+R.c("server/chunks/node_modules_@remotion_lambda-client_dist_esm_index_mjs_1k-a-5irl5qky._.js")
+R.c("server/chunks/node_modules_zod_v4_classic_12k8csrztc8cn._.js")
+R.c("server/chunks/node_modules_zod_v4_core_0yfsh0dphquad._.js")
+R.c("server/chunks/node_modules_zod_v4_locales_0on3-qho2_wkm._.js")
+R.c("server/chunks/node_modules_@remotion_lambda_dist_esm_client_mjs_0xg2-sb-knbkl._.js")
+R.c("server/chunks/[root-of-the-server]__078yz87s40tns._.js")
+R.c("server/chunks/_next-internal_server_app_api_lambda_render_route_actions_1qhwhr-6cems0.js")
+R.m("[project]/node_modules/next/dist/esm/build/templates/app-route.js { INNER_APP_ROUTE => \"[project]/src/app/api/lambda/render/route.ts [app-route] (ecmascript)\" } [app-route] (ecmascript)")
+module.exports=R.m("[project]/node_modules/next/dist/esm/build/templates/app-route.js { INNER_APP_ROUTE => \"[project]/src/app/api/lambda/render/route.ts [app-route] (ecmascript)\" } [app-route] (ecmascript)").exports
