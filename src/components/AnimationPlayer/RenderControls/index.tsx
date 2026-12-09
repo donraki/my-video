@@ -9,11 +9,11 @@ import { ErrorComp } from "./Error";
 import { ProgressBar } from "./ProgressBar";
 
 export const RenderControls: React.FC<{
-  code: string;
+  code: string; Component?: React.ComponentType | null;
   durationInFrames: number;
   fps: number;
-}> = ({ code, durationInFrames, fps }) => {
-  const { renderMedia, state, undo } = useRendering({
+}> = ({ code, durationInFrames, fps, Component }) => {
+  const { renderMedia, state, undo } = useRendering({ Component,
     code,
     durationInFrames,
     fps,

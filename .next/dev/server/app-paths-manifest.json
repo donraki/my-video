@@ -1,6 +1,5 @@
 {
   "/api/generate/route": "app/api/generate/route.js",
-  "/api/lambda/render/route": "app/api/lambda/render/route.js",
   "/generate/page": "app/generate/page.js",
   "/page": "app/page.js"
 }
