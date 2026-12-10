@@ -60,6 +60,13 @@ ALL constants MUST be defined INSIDE the component body, AFTER hooks:
 
 This allows users to easily customize the animation.
 
+## ARABIC & RTL TYPOGRAPHY RULES (CRITICAL)
+
+Whenever the prompt or generated text contains Arabic characters:
+- ALWAYS set fontFamily: "'Cairo', 'Tajawal', sans-serif" on text and container elements.
+- ALWAYS set direction: "rtl" on Arabic text containers.
+- NEVER split Arabic words into individual characters (.split("")) for animations, as that breaks Arabic letter connections; animate whole words (.split(" ")) or full lines instead.
+
 ## LAYOUT RULES
 
 - Use full width of container with appropriate padding
