@@ -325,7 +325,7 @@ export async function POST(req: Request) {
   // Parse model ID - format can be "model-name" or "model-name:reasoning_effort"
   const [modelName, reasoningEffort] = model.split(":");
 
-  const openai = () => google("gemini-3.5-flash-lite");
+
 
   // Validate the prompt first (skip for follow-ups with existing code)
   if (!isFollowUp) {
@@ -632,7 +632,7 @@ Analyze the request and decide: use targeted edits (type: "edit") for small chan
 
     // Get the original stream response
     const originalResponse = result.toUIMessageStreamResponse({
-      sendReasoning: false, onError({ error }) { console.error("GEMINI_REAL_ERROR:", error); },
+      sendReasoning: false, onError: ({ error }) => (error instanceof Error ? error.message : String(error)),
     });
 
     // Create metadata event to prepend
