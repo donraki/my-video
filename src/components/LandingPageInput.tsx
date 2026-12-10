@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { examplePrompts } from "@/examples/prompts";
+import { examplePrompts, arabicExamplePrompts } from "@/examples/prompts";
 import { useImageAttachments } from "@/hooks/useImageAttachments";
 import { MODELS, type ModelId } from "@/types/generation";
 import {
@@ -231,6 +231,30 @@ export function LandingPageInput({
                   color: example.color,
                 }}
                 className="rounded-full bg-background-elevated border hover:brightness-125 transition-all flex items-center gap-1 px-1.5 py-0.5 text-[11px]"
+              >
+                <Icon className="w-3 h-3" />
+                {example.headline}
+              </button>
+            );
+          })}
+        </div>
+
+        <div dir="rtl" className="flex flex-wrap items-center justify-center mt-3 gap-2">
+          <span className="text-muted-foreground-dim text-xs ml-1">
+            أمثلة عربية
+          </span>
+          {arabicExamplePrompts.map((example) => {
+            const Icon = iconMap[example.icon];
+            return (
+              <button
+                key={example.id}
+                type="button"
+                onClick={() => setPrompt(example.prompt)}
+                style={{
+                  borderColor: `${example.color}40`,
+                  color: example.color,
+                }}
+                className="rounded-full bg-background-elevated border hover:brightness-125 transition-all flex items-center gap-1.5 px-2.5 py-0.5 text-xs"
               >
                 <Icon className="w-3 h-3" />
                 {example.headline}
