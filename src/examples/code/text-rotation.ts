@@ -1,83 +1,110 @@
 import { RemotionExample } from "./index";
 
-export const textRotationCode = `import { useCurrentFrame, AbsoluteFill, interpolate } from "remotion";
+export const textRotationExample: RemotionExample = {
+  id: "vidcody-welcome",
+  name: "vidcody AI Intro",
+  description: "Animated brand intro for vidcody AI",
+  category: "Text",
+  durationInFrames: 150,
+  fps: 30,
+  code: `// Welcome to vidcody AI Code Editor!
+// Edit the text/colors below, or select all (Ctrl+A) and paste your own Remotion code.
+
+import {
+  AbsoluteFill,
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+
+const TITLE_TEXT = "vidcody AI";
+const SUBTITLE_TEXT = "Create Motion Graphics with Code & AI";
+const ACCENT_COLOR = "#38bdf8";
+const BG_COLOR = "#090d16";
 
 export const MyAnimation = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
 
-  // Text content - easily customizable
-  const WORDS = ["This is a", "Text rotation example", "using Remotion!"];
+  const scale = spring({
+    frame,
+    fps,
+    config: { damping: 12, stiffness: 120 },
+  });
 
-  // Animation timing
-  const WORD_DURATION = 60; // frames per word
-  const FADE_IN_DURATION = 15;
-  const FADE_OUT_START = 45;
+  const subtitleOpacity = interpolate(frame, [20, 45], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
-  // Visual styling
-  const FONT_SIZE = 120;
-  const FONT_WEIGHT = "bold";
-  const COLOR_TEXT = "#eee";
-  const COLOR_BACKGROUND = "#1a1a2e";
-  const BLUR_AMOUNT = 10;
+  const subtitleY = interpolate(frame, [20, 45], [20, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
-  const currentWordIndex = Math.floor(frame / WORD_DURATION) % WORDS.length;
-  const frameInWord = frame % WORD_DURATION;
-
-  // Fade in/out animation
-  const opacity = interpolate(
-    frameInWord,
-    [0, FADE_IN_DURATION, FADE_OUT_START, WORD_DURATION],
-    [0, 1, 1, 0],
-    { extrapolateRight: "clamp" }
-  );
-
-  // Scale animation
-  const scale = interpolate(
-    frameInWord,
-    [0, FADE_IN_DURATION, FADE_OUT_START, WORD_DURATION],
-    [0.8, 1, 1, 1.2],
-    { extrapolateRight: "clamp" }
-  );
-
-  // Blur animation
-  const blur = interpolate(
-    frameInWord,
-    [0, FADE_IN_DURATION, FADE_OUT_START, WORD_DURATION],
-    [BLUR_AMOUNT, 0, 0, BLUR_AMOUNT],
-    { extrapolateRight: "clamp" }
-  );
+  const barWidth = interpolate(frame, [10, 70], [0, 320], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLOR_BACKGROUND,
+        backgroundColor: BG_COLOR,
         justifyContent: "center",
         alignItems: "center",
+        fontFamily: "Inter, sans-serif",
       }}
     >
-      <h1
+      <div
         style={{
-          fontSize: FONT_SIZE,
-          fontWeight: FONT_WEIGHT,
-          color: COLOR_TEXT,
-          opacity,
           transform: \`scale(\${scale})\`,
-          filter: \`blur(\${blur}px)\`,
-          fontFamily: "system-ui, sans-serif",
+          fontSize: 96,
+          fontWeight: 800,
+          color: "#ffffff",
+          letterSpacing: "-0.03em",
         }}
       >
-        {WORDS[currentWordIndex]}
-      </h1>
+        vid<span style={{ color: ACCENT_COLOR }}>cody</span>{" "}
+        <span
+          style={{
+            fontSize: 32,
+            padding: "6px 16px",
+            borderRadius: 999,
+            backgroundColor: "rgba(56, 189, 248, 0.15)",
+            color: ACCENT_COLOR,
+            verticalAlign: "middle",
+          }}
+        >
+          AI
+        </span>
+      </div>
+
+      <div
+        style={{
+          width: barWidth,
+          height: 4,
+          borderRadius: 999,
+          backgroundColor: ACCENT_COLOR,
+          marginTop: 24,
+          marginBottom: 24,
+        }}
+      />
+
+      <div
+        style={{
+          opacity: subtitleOpacity,
+          transform: \`translateY(\${subtitleY}px)\`,
+          fontSize: 34,
+          color: "#94a3b8",
+          fontWeight: 500,
+        }}
+      >
+        {SUBTITLE_TEXT}
+      </div>
     </AbsoluteFill>
   );
-};`;
-
-export const textRotationExample: RemotionExample = {
-  id: "text-rotation",
-  name: "Text Rotation",
-  description: "Rotating words with dissolve and blur effects",
-  category: "Text",
-  durationInFrames: 240,
-  fps: 30,
-  code: textRotationCode,
+};
+`,
 };
