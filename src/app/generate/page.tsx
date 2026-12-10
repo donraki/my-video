@@ -25,6 +25,7 @@ const MAX_CORRECTION_ATTEMPTS = 3;
 function GeneratePageContent() {
   const searchParams = useSearchParams();
   const initialPrompt = searchParams.get("prompt") || "";
+  const isCodeMode = searchParams.get("tab") === "code";
 
   // If we have an initial prompt from URL, start in streaming state
   // so syntax highlighting is disabled from the beginning
@@ -41,7 +42,7 @@ function GeneratePageContent() {
   );
   const [prompt, setPrompt] = useState(initialPrompt);
   const [hasAutoStarted, setHasAutoStarted] = useState(false);
-  const [hasGeneratedOnce, setHasGeneratedOnce] = useState(false);
+  const [hasGeneratedOnce, setHasGeneratedOnce] = useState(isCodeMode);
   const [generationError, setGenerationError] = useState<{
     message: string;
     type: GenerationErrorType;
@@ -288,6 +289,7 @@ function GeneratePageContent() {
         {/* Main content area */}
         <div className="flex-1 flex flex-col min-w-0 pr-12 pb-8 overflow-hidden">
           <TabPanel
+            defaultTab={isCodeMode ? "code" : "preview"}
             codeContent={
               <CodeEditor
                 code={hasGeneratedOnce && !generationError ? code : ""}

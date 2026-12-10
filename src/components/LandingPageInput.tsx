@@ -242,7 +242,7 @@ export function LandingPageInput({
         {showCodeExamplesLink && (
           <div className="flex items-center justify-center gap-4 mt-5">
             <Link
-              href="/generate"
+              href="/generate?tab=code"
               className="rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 px-3.5 py-1 text-xs font-medium transition-all flex items-center gap-1.5"
             >
               <span>&lt;/&gt;</span>
