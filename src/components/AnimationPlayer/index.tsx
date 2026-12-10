@@ -1,7 +1,7 @@
 "use client";
 
 import { Player, type ErrorFallback, type PlayerRef } from "@remotion/player";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ErrorDisplay, type ErrorType } from "../ErrorDisplay";
 import { RenderControls } from "./RenderControls";
 import { SettingsModal } from "./SettingsModal";
@@ -53,6 +53,8 @@ export const AnimationPlayer: React.FC<AnimationPlayerProps> = ({
   onFrameChange,
 }) => {
   const playerRef = useRef<PlayerRef>(null);
+  const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16" | "1:1">("16:9");
+  const dimensions = aspectRatio === "9:16" ? { width: 1080, height: 1920 } : aspectRatio === "1:1" ? { width: 1080, height: 1080 } : { width: 1920, height: 1080 };
 
   // Listen for runtime errors from the Player's error boundary
   // Component is included in deps because the Player remounts when Component changes (via key={Component.toString()})
@@ -127,18 +129,20 @@ export const AnimationPlayer: React.FC<AnimationPlayerProps> = ({
 
     return (
       <>
-        <div className="w-full aspect-video max-h-[calc(100%-80px)] rounded-lg overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.5)]">
+        <div className="w-full flex-1 min-h-0 flex items-center justify-center bg-black/40 rounded-lg overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.5)]">
           <Player
             ref={playerRef}
             key={Component.toString()}
             component={Component}
             durationInFrames={durationInFrames}
             fps={fps}
-            compositionHeight={1080}
-            compositionWidth={1920}
+            compositionHeight={dimensions.height}
+            compositionWidth={dimensions.width}
             style={{
-              width: "100%",
               height: "100%",
+              width: "auto",
+              maxWidth: "100%",
+              aspectRatio: `${dimensions.width}/${dimensions.height}`,
               backgroundColor: "transparent",
             }}
             controls
@@ -151,17 +155,35 @@ export const AnimationPlayer: React.FC<AnimationPlayerProps> = ({
           />
         </div>
         <div className="flex items-center justify-between gap-6 mt-4">
-          <RenderControls Component={Component}
+          <RenderControls Component={Component} width={dimensions.width} height={dimensions.height}
             code={code}
             durationInFrames={durationInFrames}
             fps={fps}
           />
-          <SettingsModal
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-lg border border-border bg-background-elevated p-0.5 text-xs">
+              {(["16:9", "9:16", "1:1"] as const).map((ratio) => (
+                <button
+                  key={ratio}
+                  type="button"
+                  onClick={() => setAspectRatio(ratio)}
+                  className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                    aspectRatio === ratio
+                      ? "bg-cyan-500/20 text-cyan-400"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {ratio}
+                </button>
+              ))}
+            </div>
+            <SettingsModal
             durationInFrames={durationInFrames}
             onDurationChange={onDurationChange}
             fps={fps}
             onFpsChange={onFpsChange}
           />
+          </div>
         </div>
       </>
     );

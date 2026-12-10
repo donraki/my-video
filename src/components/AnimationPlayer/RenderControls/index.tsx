@@ -12,11 +12,15 @@ export const RenderControls: React.FC<{
   code: string; Component?: React.ComponentType | null;
   durationInFrames: number;
   fps: number;
-}> = ({ code, durationInFrames, fps, Component }) => {
+  width?: number;
+  height?: number;
+}> = ({ code, durationInFrames, fps, width = 1920, height = 1080, Component }) => {
   const { renderMedia, state, undo } = useRendering({ Component,
     code,
     durationInFrames,
     fps,
+    width,
+    height,
   });
   const previousPropsRef = useRef({ code, durationInFrames, fps });
 
@@ -32,7 +36,7 @@ export const RenderControls: React.FC<{
       undo();
     }
     previousPropsRef.current = { code, durationInFrames, fps };
-  }, [code, durationInFrames, fps, state.status, undo]);
+  }, [code, durationInFrames, fps, width, height, state.status, undo]);
 
   if (
     state.status === "init" ||
