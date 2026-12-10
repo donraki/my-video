@@ -31,7 +31,7 @@ export const DownloadButton: React.FC<{
       <Button variant="secondary" onClick={undo}>
         <UndoIcon></UndoIcon>
       </Button>
-      <a download="motion-video.mp4" href={state.url}>
+      <a download={`vidcody-${Date.now()}.mp4`} href={state.url}>
         <Button>
           Download video
           <span className="ml-geist-quarter">
