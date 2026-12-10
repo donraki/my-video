@@ -19,8 +19,8 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist
 ;
 ;
 const metadata = {
-    title: "Prompt to Motion Graphics - Remotion",
-    description: "Prompt to Motion Graphics - Remotion"
+    title: "vidcody - AI Motion Graphics Generator",
+    description: "vidcody - AI Motion Graphics Generator"
 };
 const viewport = {
     width: "device-width",
