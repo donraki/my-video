@@ -632,7 +632,7 @@ Analyze the request and decide: use targeted edits (type: "edit") for small chan
 
     // Get the original stream response
     const originalResponse = result.toUIMessageStreamResponse({
-      sendReasoning: false, onError: ({ error }) => (error instanceof Error ? error.message : String(error)),
+      sendReasoning: false, onError: (error) => (error instanceof Error ? error.message : String(error)),
     });
 
     // Create metadata event to prepend
