@@ -276,7 +276,13 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   return (
     <div className="h-full flex flex-col min-w-0">
       <div className="flex-1 flex flex-col bg-background-editor rounded-lg overflow-hidden">
-        <EditorHeader filename="MyAnimation.tsx" code={code} />
+        <EditorHeader
+          filename="MyAnimation.tsx"
+          code={code}
+          onClear={() => onChange("")}
+          onPasteCode={(newCode) => onChange(newCode)}
+          disabled={isStreaming}
+        />
         <div className="flex-1 overflow-hidden relative">
           <StreamingOverlay
             visible={isStreaming}
