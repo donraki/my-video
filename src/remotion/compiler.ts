@@ -62,9 +62,9 @@ function extractComponentBody(code: string): string {
 
   cleaned = cleaned.trim();
 
-  // Extract body from "export const MyAnimation = () => { ... };"
+  // Extract body from any exported component (supports : React.FC, export function, export default, etc.)
   const match = cleaned.match(
-    /^([\s\S]*?)export\s+const\s+\w+\s*=\s*\(\s*\)\s*=>\s*\{([\s\S]*)\};?\s*$/,
+    /^([\s\S]*?)export\s+(?:default\s+)?(?:const|function)\s+\w+(?:\s*:\s*[^=]+)?\s*(?:=\s*)?\([^)]*\)\s*(?::\s*[^{]+)?(?:=>)?\s*\{([\s\S]*)\};?\s*$/,
   );
 
   if (match) {
