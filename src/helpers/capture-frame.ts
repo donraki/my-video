@@ -49,7 +49,46 @@ export async function captureFrame(
 export async function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      if (typeof window === "undefined" || !file.type.startsWith("image/")) {
+        resolve(dataUrl);
+        return;
+      }
+      const img = new window.Image();
+      img.onload = () => {
+        const MAX_DIM = 1280;
+        let { width, height } = img;
+        if (width > MAX_DIM || height > MAX_DIM) {
+          if (width > height) {
+            height = Math.round((height * MAX_DIM) / width);
+            width = MAX_DIM;
+          } else {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const outputType = file.type === "image/png" ? "image/png" : "image/jpeg";
+        const compressed = canvas.toDataURL(outputType, 0.85);
+        // Use compressed version if smaller (or if original was > 500KB, fallback to JPEG 0.82)
+        if (compressed.length > 700000 && outputType === "image/png") {
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        } else {
+          resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+        }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    };
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });

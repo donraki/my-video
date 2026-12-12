@@ -17,14 +17,26 @@ const Home: NextPage = () => {
     attachedImages?: string[],
   ) => {
     setIsNavigating(true);
-    // Store images in sessionStorage (too large for URL params)
-    if (attachedImages && attachedImages.length > 0) {
-      sessionStorage.setItem(
-        "initialAttachedImages",
-        JSON.stringify(attachedImages),
-      );
-    } else {
-      sessionStorage.removeItem("initialAttachedImages");
+    try {
+      if (attachedImages && attachedImages.length > 0) {
+        if (typeof window !== "undefined") {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (window as any).__VIDCODY_UPLOADED_IMAGES__ = attachedImages;
+        }
+        sessionStorage.setItem(
+          "initialAttachedImages",
+          JSON.stringify(attachedImages),
+        );
+        sessionStorage.setItem(
+          "vidcodyUploadedImages",
+          JSON.stringify(attachedImages),
+        );
+      } else {
+        sessionStorage.removeItem("initialAttachedImages");
+        sessionStorage.removeItem("vidcodyUploadedImages");
+      }
+    } catch (err) {
+      console.warn("Storage quota warning, using in-memory fallback:", err);
     }
     const params = new URLSearchParams({ prompt, model });
     router.push(`/generate?${params.toString()}`);
