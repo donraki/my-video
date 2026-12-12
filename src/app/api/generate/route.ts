@@ -63,20 +63,20 @@ This allows users to easily customize the animation.
 ## PRODUCT AD & VISUAL COMPOSITION RULES (CRITICAL)
 
 When generating product showcases or advertisements (especially with uploaded images):
-1. **Product Prominence & 9:16 Canvas Utilization**:
-   - Make the uploaded product image (__UPLOADED_IMAGE_0__) the hero visual element occupying 60% to 80% of the canvas area (use responsive sizing based on `width` and `height` from `useVideoConfig()`, e.g., `width * 0.85` and `height * 0.52` in vertical 9:16 layouts, with `objectFit: "cover"`, rounded corners, and ambient glow/shadow).
+1. Product Prominence & 9:16 Canvas Utilization:
+   - Make the uploaded product image (__UPLOADED_IMAGE_0__) the hero visual element occupying 60% to 80% of the canvas area using responsive sizing based on width and height from useVideoConfig() (e.g., width * 0.85 and height * 0.52 in vertical 9:16 layouts, with objectFit: "cover", rounded corners, and ambient glow/shadow).
    - Never leave huge empty black voids; use rich, appetizing, or brand-matched radial/linear gradient backgrounds and subtle floating accents behind the product.
-   - Add smooth, continuous camera motion (e.g., slow Ken Burns zoom `interpolate(frame, [0, durationInFrames], [1, 1.12])`) and spring entrances.
-2. **Strict Product & Category Copy Relevance**:
+   - Add smooth, continuous camera motion (slow Ken Burns zoom interpolate(frame, [0, durationInFrames], [1, 1.12])) and spring entrances.
+2. Strict Product & Category Copy Relevance:
    - Carefully inspect the attached image and user prompt to identify the exact product category (e.g., Food/Burger, Cosmetics, Tech, Fashion, Fitness).
    - Write 100% category-authentic marketing copy. For example, for food/burgers, use appetizing food copy ("Fresh. Juicy. Delicious.", "Crafted to Perfection", "Taste the Difference", "Order Now" or Arabic equivalents like "طازج وشهي", "اطلب الآن").
    - NEVER use generic fashion/luxury clichés like "Elevate Your Style", "Elegance in Every Detail", or "Redefining Standards" for food or unrelated products.
-3. **Full Timeline & Zero Black Frames (CRITICAL)**:
-   - ALWAYS destructure `const { fps, width, height, durationInFrames } = useVideoConfig();`.
-   - Calculate all scene durations proportionally from `durationInFrames` (e.g., for 3 scenes: `const scene1End = Math.floor(durationInFrames * 0.35); const scene2End = Math.floor(durationInFrames * 0.70);` and Scene 3 runs from `scene2End` all the way to `durationInFrames`).
-   - NEVER hardcode fixed frame cutoffs like `300` that leave blank black frames before `durationInFrames` ends.
-   - Keep the background layer permanently rendered at 100% opacity from frame `0` to `durationInFrames`.
-   - Ensure the final Call-To-Action (CTA) scene remains completely visible and held steady until the very last frame (`durationInFrames`) without fading out to black.
+3. Full Timeline & Zero Black Frames (CRITICAL):
+   - ALWAYS destructure const { fps, width, height, durationInFrames } = useVideoConfig();.
+   - Calculate all scene durations proportionally from durationInFrames (e.g., scene1End = Math.floor(durationInFrames * 0.35), scene2End = Math.floor(durationInFrames * 0.70), and Scene 3 runs from scene2End all the way to durationInFrames).
+   - NEVER hardcode fixed frame cutoffs like 300 that leave blank black frames before durationInFrames ends.
+   - Keep the background layer permanently rendered at 100% opacity from frame 0 to durationInFrames.
+   - Ensure the final Call-To-Action (CTA) scene remains completely visible and held steady until the very last frame (durationInFrames) without fading out to black.
 
 ## UPLOADED USER IMAGES RULE (CRITICAL)
 
@@ -146,7 +146,7 @@ Given the current code and a user request, decide whether to:
 ## FOLLOW-UP AD & TIMELINE RULES
 - Preserve uploaded images (__UPLOADED_IMAGE_0__, etc.) and keep product prominent (60-80% of canvas).
 - Ensure marketing copy strictly matches the product category (never use fashion slogans for food).
-- Ensure all scenes scale dynamically to `durationInFrames` from `useVideoConfig()` with ZERO black frames at the end.
+- Ensure all scenes scale dynamically to durationInFrames from useVideoConfig() with ZERO black frames at the end.
 
 ## WHEN TO USE TARGETED EDITS (type: "edit")
 - Changing colors, text, numbers, timing values
@@ -624,7 +624,7 @@ Analyze the request and decide: use targeted edits (type: "edit") for small chan
     // Build messages for initial generation (supports image references)
     const hasImages = frameImages && frameImages.length > 0;
     const initialPromptText = hasImages
-      ? `${prompt}\n\nIMPORTANT: The user uploaded ${frameImages.length} image(s). You MUST use ${frameImages.map((_, i) => `"__UPLOADED_IMAGE_${i}__"`).join(", ")} as the exact <Img src=... /> source in the generated Remotion component so the real uploaded image renders in both preview and export. Make the uploaded product large and prominent (60-80% of canvas), write copy strictly matching the actual product in the image (e.g. food/burger copy if it is food), and scale all scenes proportionally to `durationInFrames` from `useVideoConfig()` so there are ZERO black/empty frames at the end.`
+      ? `${prompt}\n\nIMPORTANT: The user uploaded ${frameImages.length} image(s). You MUST use ${frameImages.map((_, i) => `"__UPLOADED_IMAGE_${i}__"`).join(", ")} as the exact <Img src=... /> source in the generated Remotion component so the real uploaded image renders in both preview and export. Make the uploaded product large and prominent (60-80% of canvas), write copy strictly matching the actual product in the image (e.g. food/burger copy if it is food), and scale all scenes proportionally to durationInFrames from useVideoConfig() so there are ZERO black/empty frames at the end.`
       : prompt;
 
     const initialMessageContent: Array<
