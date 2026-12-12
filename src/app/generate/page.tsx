@@ -41,6 +41,14 @@ function GeneratePageContent() {
     willAutoStart ? "reasoning" : "idle",
   );
   const [prompt, setPrompt] = useState(initialPrompt);
+  // Auto-adjust duration if prompt requests specific seconds (e.g., "15-second" or "15 ثانية")
+  useEffect(() => {
+    const match = prompt.match(/(\d+)\s*(?:second|sec|ثانية|ثواني)/i);
+    if (match) {
+      const secs = Math.min(30, Math.max(3, parseInt(match[1], 10)));
+      setDurationInFrames(secs * fps);
+    }
+  }, [prompt, fps]);
   const [hasAutoStarted, setHasAutoStarted] = useState(false);
   const [hasGeneratedOnce, setHasGeneratedOnce] = useState(isCodeMode);
   const [generationError, setGenerationError] = useState<{
