@@ -128,9 +128,27 @@ export function compileCode(code: string): CompilationResult {
       return { Component: null, error: "Transpilation failed" };
     }
 
+    const safeInterpolate = (
+      input: number,
+      inputRange: readonly number[],
+      outputRange: readonly number[],
+      options?: Parameters<typeof interpolate>[3],
+    ) => {
+      if (!Array.isArray(inputRange) || inputRange.length < 2) {
+        return interpolate(input, inputRange, outputRange, options);
+      }
+      const fixedInput = [...inputRange];
+      for (let i = 1; i < fixedInput.length; i++) {
+        if (fixedInput[i] <= fixedInput[i - 1]) {
+          fixedInput[i] = fixedInput[i - 1] + 0.0001;
+        }
+      }
+      return interpolate(input, fixedInput, outputRange, options);
+    };
+
     const Remotion = {
       AbsoluteFill,
-      interpolate,
+      interpolate: safeInterpolate,
       useCurrentFrame,
       useVideoConfig,
       spring,
@@ -194,7 +212,7 @@ export function compileCode(code: string): CompilationResult {
       ThreeCanvas,
       THREE,
       AbsoluteFill,
-      interpolate,
+      safeInterpolate,
       useCurrentFrame,
       useVideoConfig,
       spring,

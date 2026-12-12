@@ -102,6 +102,7 @@ Whenever the prompt or generated text contains Arabic characters:
 - Prefer spring() for organic motion (entrances, bounces, scaling)
 - Use interpolate() for linear progress (progress bars, opacity fades)
 - Always use { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+- CRITICAL: inputRange in interpolate(value, inputRange, outputRange) MUST be strictly monotonically increasing (every number strictly greater than the previous one, e.g., NEVER [0, 0] or [sceneEnd, sceneEnd]). Always ensure at least a 1-frame gap (e.g., Math.max(start + 1, end)).
 - Add stagger delays for multiple elements
 
 ## AVAILABLE IMPORTS
