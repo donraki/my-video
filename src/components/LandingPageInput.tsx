@@ -52,6 +52,7 @@ export function LandingPageInput({
 }: LandingPageInputProps) {
   const [prompt, setPrompt] = useState("");
   const [model, setModel] = useState<ModelId>("gpt-5.2:low");
+  const [durationSec, setDurationSec] = useState<number>(5);
   const {
     attachedImages,
     isDragging,
@@ -86,8 +87,11 @@ export function LandingPageInput({
         sessionStorage.removeItem("vidcodyUploadedImages");
       }
     }
+    const enrichedPrompt = /\d+\s*(?:second|sec|ثانية|ثواني)/i.test(prompt)
+      ? prompt
+      : `${prompt.trim()} (${durationSec}-second duration)`;
     onNavigate(
-      prompt,
+      enrichedPrompt,
       model,
       attachedImages.length > 0 ? attachedImages : undefined,
     );
@@ -197,7 +201,25 @@ export function LandingPageInput({
               </SelectContent>
             </Select>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
+              <div className="inline-flex items-center rounded-lg border border-border bg-background/60 p-0.5 text-xs">
+                {[5, 10, 15].map((sec) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    disabled={isNavigating}
+                    onClick={() => setDurationSec(sec)}
+                    className={`px-2 py-1 rounded-md font-medium transition-colors ${
+                      durationSec === sec
+                        ? "bg-cyan-500/20 text-cyan-400"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                    title={`Video duration: ${sec} seconds`}
+                  >
+                    {sec}s
+                  </button>
+                ))}
+              </div>
               <Button
                 type="button"
                 variant="ghost"
