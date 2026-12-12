@@ -60,6 +60,12 @@ ALL constants MUST be defined INSIDE the component body, AFTER hooks:
 
 This allows users to easily customize the animation.
 
+## UPLOADED USER IMAGES RULE (CRITICAL)
+
+- When the user attaches images, they are passed as __UPLOADED_IMAGE_0__, __UPLOADED_IMAGE_1__, etc.
+- You MUST use these exact asset strings as the src prop in Remotion <Img src="__UPLOADED_IMAGE_0__" /> (or <img>) components when displaying the uploaded product/image.
+- NEVER invent external URLs or use placeholder URLs like "https://b-cdn.net" or Unsplash links when the user provided images.
+
 ## ARABIC & RTL TYPOGRAPHY RULES (CRITICAL)
 
 Whenever the prompt or generated text contains Arabic characters:
@@ -479,7 +485,7 @@ ${errorCorrectionNotice}
 
 ## USER REQUEST:
 ${prompt}
-${frameImages && frameImages.length > 0 ? `\n(See the attached ${frameImages.length === 1 ? "image" : "images"} for visual reference)` : ""}
+${frameImages && frameImages.length > 0 ? `\nIMPORTANT: The user uploaded ${frameImages.length} image(s). Use ${frameImages.map((_, i) => `"__UPLOADED_IMAGE_${i}__"`).join(", ")} as the exact <Img src=... /> source in the code so the real uploaded image renders in preview and export. Do NOT use sample-burger.png or external placeholder URLs.` : ""}
 
 Analyze the request and decide: use targeted edits (type: "edit") for small changes, or full replacement (type: "full") for major restructuring.`;
 
@@ -595,7 +601,7 @@ Analyze the request and decide: use targeted edits (type: "edit") for small chan
     // Build messages for initial generation (supports image references)
     const hasImages = frameImages && frameImages.length > 0;
     const initialPromptText = hasImages
-      ? `${prompt}\n\n(See the attached ${frameImages.length === 1 ? "image" : "images"} for visual reference)`
+      ? `${prompt}\n\nIMPORTANT: The user uploaded ${frameImages.length} image(s). You MUST use ${frameImages.map((_, i) => `"__UPLOADED_IMAGE_${i}__"`).join(", ")} as the exact <Img src=... /> source in the generated Remotion component so the real uploaded image renders in both preview and export. NEVER use placeholder URLs like sample-burger.png.`
       : prompt;
 
     const initialMessageContent: Array<

@@ -140,6 +140,13 @@ export const ChatSidebar = forwardRef<ChatSidebarRef, ChatSidebarProps>(
           hasManualEdits,
           errorCorrection,
           frameImages: options?.attachedImages,
+          ...(options?.attachedImages && options.attachedImages.length > 0 && typeof window !== "undefined"
+            ? (() => {
+                (window as any).__VIDCODY_UPLOADED_IMAGES__ = options.attachedImages;
+                sessionStorage.setItem("vidcodyUploadedImages", JSON.stringify(options.attachedImages));
+                return {};
+              })()
+            : {}),
         },
         {
           onCodeGenerated,

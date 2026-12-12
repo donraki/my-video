@@ -78,6 +78,14 @@ export function LandingPageInput({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!prompt.trim() || isNavigating) return;
+    if (typeof window !== "undefined") {
+      (window as any).__VIDCODY_UPLOADED_IMAGES__ = attachedImages;
+      if (attachedImages.length > 0) {
+        sessionStorage.setItem("vidcodyUploadedImages", JSON.stringify(attachedImages));
+      } else {
+        sessionStorage.removeItem("vidcodyUploadedImages");
+      }
+    }
     onNavigate(
       prompt,
       model,

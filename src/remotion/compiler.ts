@@ -76,6 +76,38 @@ function extractComponentBody(code: string): string {
   return cleaned;
 }
 
+export function resolveUploadedAssets(code: string): string {
+  if (typeof window === "undefined") return code;
+  let images: string[] = (window as any).__VIDCODY_UPLOADED_IMAGES__ || [];
+  if ((!images || images.length === 0) && window.sessionStorage) {
+    try {
+      const saved =
+        sessionStorage.getItem("vidcodyUploadedImages") ||
+        sessionStorage.getItem("initialAttachedImages");
+      if (saved) {
+        images = JSON.parse(saved);
+        (window as any).__VIDCODY_UPLOADED_IMAGES__ = images;
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+  if (!images || images.length === 0) return code;
+
+  let resolved = code;
+  images.forEach((dataUrl, idx) => {
+    const token = `__UPLOADED_IMAGE_${idx}__`;
+    resolved = resolved.split(token).join(dataUrl);
+  });
+
+  // Fallback: if AI still emitted remotion-assets.b-cdn.net placeholder while user uploaded an image, replace with user image
+  resolved = resolved.replace(
+    /https?:\/\/remotion-assets\.b-cdn\.net\/[^"'\s)]+/g,
+    images[0],
+  );
+  return resolved;
+}
+
 // Standalone compile function for use outside React components
 export function compileCode(code: string): CompilationResult {
   if (!code?.trim()) {
@@ -83,7 +115,8 @@ export function compileCode(code: string): CompilationResult {
   }
 
   try {
-    const componentBody = extractComponentBody(code);
+    const resolvedCode = resolveUploadedAssets(code);
+    const componentBody = extractComponentBody(resolvedCode);
     const wrappedSource = `const DynamicAnimation = () => {\n${componentBody}\n};`;
 
     const transpiled = Babel.transform(wrappedSource, {
