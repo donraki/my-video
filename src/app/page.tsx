@@ -15,6 +15,7 @@ const Home: NextPage = () => {
     prompt: string,
     model: ModelId,
     attachedImages?: string[],
+    durationSec: number = 5,
   ) => {
     setIsNavigating(true);
     try {
@@ -38,7 +39,7 @@ const Home: NextPage = () => {
     } catch (err) {
       console.warn("Storage quota warning, using in-memory fallback:", err);
     }
-    const params = new URLSearchParams({ prompt, model });
+    const params = new URLSearchParams({ prompt, model, duration: String(durationSec) });
     router.push(`/generate?${params.toString()}`);
   };
 

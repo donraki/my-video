@@ -40,6 +40,7 @@ interface LandingPageInputProps {
     prompt: string,
     model: ModelId,
     attachedImages?: string[],
+    durationSec?: number,
   ) => void;
   isNavigating?: boolean;
   showCodeExamplesLink?: boolean;
@@ -94,6 +95,7 @@ export function LandingPageInput({
       enrichedPrompt,
       model,
       attachedImages.length > 0 ? attachedImages : undefined,
+      durationSec,
     );
   };
 

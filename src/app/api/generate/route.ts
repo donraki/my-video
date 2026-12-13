@@ -62,7 +62,7 @@ This allows users to easily customize the animation.
 
 ## BUILT-IN MOTION ENGINE COMPONENTS (PRE-INJECTED - USE AUTOMATICALLY)
 
-The following high-craft components are pre-injected into the runtime scope (import them from "remotion" or use directly; do NOT import from "./motion-engine"):
+The following high-craft components are pre-injected into the runtime scope (use them directly as global components; NEVER import them from "remotion" or "./motion-engine"):
 - <CameraRig zoomFrom={1} zoomTo={1.08} panXFrom={0} panXTo={0} panYFrom={0} panYTo={0} rotateFrom={0} rotateTo={0} shakeIntensity={0} startFrame={0} duration={durationInFrames}>...</CameraRig>
 - <ParticleField count={18} color="#38bdf8" secondaryColor="#f97316" type="bokeh" | "sparkles" | "embers" | "bubbles" speed={1} opacity={0.45} />
 - <ProductStage src="__UPLOADED_IMAGE_0__" width="84%" height="52%" borderRadius={28} glowColor="rgba(255,165,0,0.35)" shadow={true} lightSweep={true} floatIntensity={8} entranceDelay={0} objectFit="cover" />
@@ -76,6 +76,9 @@ CREATIVE DIVERSITY & LAYERED CHOREOGRAPHY RULES:
 - Vary camera angles, backgrounds, transitions, and text variants across scenes so no two consecutive scenes look identical.
 - Separate background, particles, hero product/visual, and typography into independent animated layers with staggered timing.
 - Use effects tastefully to serve the brand story—never clutter the frame.
+- LAYOUT & READABILITY: Never overlap text directly on top of busy product details without a high-contrast dark gradient scrim or dedicated top/bottom flex zones (justifyContent: "space-between").
+- IMAGE BLENDING: When compositing multiple product images over dark backgrounds or each other, use mixBlendMode: "screen" or clean borderless framing so rectangular black image borders never show.
+- FINAL SCENE HOLD: Keep the final scene and CTA button at 100% opacity until frame === durationInFrames (never fade to black at the end).
 
 ## PRODUCT AD & VISUAL COMPOSITION RULES (CRITICAL)
 

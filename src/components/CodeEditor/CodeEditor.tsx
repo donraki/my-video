@@ -177,7 +177,16 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
 
     // Add type declarations for all whitelisted libraries
     ts?.typescriptDefaults?.addExtraLib(
-      `declare module 'remotion' {
+      `declare const CameraRig: React.FC<any>;
+      declare const ParticleField: React.FC<any>;
+      declare const ProductStage: React.FC<any>;
+      declare const KineticText: React.FC<any>;
+      declare const MaskReveal: React.FC<any>;
+      declare const ZoomTransition: React.FC<any>;
+      declare const WhipTransition: React.FC<any>;
+      declare const MOTION_PRESETS: any;
+      declare function useStagger(index: number, delayPerItem?: number, startFrame?: number): number;
+      declare module 'remotion' {
         export const AbsoluteFill: React.FC<React.HTMLAttributes<HTMLDivElement>>;
         export function useCurrentFrame(): number;
         export function useVideoConfig(): { fps: number; durationInFrames: number; width: number; height: number };
