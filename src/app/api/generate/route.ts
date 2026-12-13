@@ -60,6 +60,23 @@ ALL constants MUST be defined INSIDE the component body, AFTER hooks:
 
 This allows users to easily customize the animation.
 
+## BUILT-IN MOTION ENGINE COMPONENTS (PRE-INJECTED - USE AUTOMATICALLY)
+
+The following high-craft components are pre-injected into the runtime scope (import them from "remotion" or use directly; do NOT import from "./motion-engine"):
+- <CameraRig zoomFrom={1} zoomTo={1.08} panXFrom={0} panXTo={0} panYFrom={0} panYTo={0} rotateFrom={0} rotateTo={0} shakeIntensity={0} startFrame={0} duration={durationInFrames}>...</CameraRig>
+- <ParticleField count={18} color="#38bdf8" secondaryColor="#f97316" type="bokeh" | "sparkles" | "embers" | "bubbles" speed={1} opacity={0.45} />
+- <ProductStage src="__UPLOADED_IMAGE_0__" width="84%" height="52%" borderRadius={28} glowColor="rgba(255,165,0,0.35)" shadow={true} lightSweep={true} floatIntensity={8} entranceDelay={0} objectFit="cover" />
+- <KineticText text="..." variant="mask-up" | "pop-words" | "slide-in" | "scale-impact" delay={0} stagger={5} fontSize={56} fontWeight={800} color="#FFFFFF" highlightWord="..." highlightColor="#FACC15" />
+- <MaskReveal startFrame={0} duration={18} direction="up" | "down" | "left" | "right" | "circle">...</MaskReveal>
+- <ZoomTransition startFrame={0} duration={15} mode="in" | "out">...</ZoomTransition>
+- <WhipTransition startFrame={0} direction="left" | "right" | "up" | "down">...</WhipTransition>
+- MOTION_PRESETS = { snappy, bouncy, smooth, dramatic } and useStagger(index, delayPerItem, startFrame)
+
+CREATIVE DIVERSITY & LAYERED CHOREOGRAPHY RULES:
+- Vary camera angles, backgrounds, transitions, and text variants across scenes so no two consecutive scenes look identical.
+- Separate background, particles, hero product/visual, and typography into independent animated layers with staggered timing.
+- Use effects tastefully to serve the brand story—never clutter the frame.
+
 ## PRODUCT AD & VISUAL COMPOSITION RULES (CRITICAL)
 
 When generating product showcases or advertisements (especially with uploaded images):
@@ -649,9 +666,65 @@ Analyze the request and decide: use targeted edits (type: "edit") for small chan
       },
     ];
 
+    // STAGE 1: Creative Director / Smart Scene Planner (Structured JSON Plan)
+    let scenePlanSection = "";
+    try {
+      const ScenePlanSchema = z.object({
+        creativeConcept: z.string(),
+        category: z.string(),
+        visualRhythm: z.enum(["energetic", "cinematic", "luxury", "playful", "corporate"]),
+        palette: z.object({
+          backgroundPrimary: z.string(),
+          backgroundSecondary: z.string(),
+          accent: z.string(),
+          textPrimary: z.string(),
+        }),
+        scenes: z.array(
+          z.object({
+            sceneNumber: z.number(),
+            purpose: z.string(),
+            durationRatio: z.number(),
+            cameraMovement: z.string(),
+            transitionIn: z.enum(["MaskReveal", "ZoomTransition", "WhipTransition", "fade"]),
+            kineticTextStyle: z.enum(["mask-up", "pop-words", "slide-in", "scale-impact"]),
+            headline: z.string(),
+            subheadline: z.string(),
+            visualElements: z.string(),
+          })
+        ).min(2).max(5),
+      });
+
+      const plannerMessages: Array<{
+        role: "user";
+        content: Array<{ type: "text"; text: string } | { type: "image"; image: string }>;
+      }> = [
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: `Act as an award-winning Motion Graphics Creative Director. Analyze this request and attached image (if any) to design a cohesive, visually diverse multi-scene storyboard plan. Ensure durationRatio values sum to 1.0, vary cameraMovement, transitionIn, and kineticTextStyle across scenes, and write 100% domain-authentic copy in the user's language.\n\nUser Request: ${prompt}`,
+            },
+            ...(hasImages ? frameImages.map((img) => ({ type: "image" as const, image: img })) : []),
+          ],
+        },
+      ];
+
+      const planResult = await generateObject({
+        model: google("gemini-3.5-flash-lite"),
+        schema: ScenePlanSchema,
+        messages: plannerMessages,
+      });
+
+      scenePlanSection = `\n\n## CREATIVE DIRECTOR SCENE PLAN (FOLLOW THIS STORYBOARD CLOSELY):\n${JSON.stringify(planResult.object, null, 2)}`;
+      console.log("Creative Director Scene Plan generated:", planResult.object.creativeConcept);
+    } catch (planErr) {
+      console.warn("Scene planner fallback to direct generation:", planErr);
+    }
+
     const result = streamText({
       model: google("gemini-3.5-flash-lite"),
-      system: enhancedSystemPrompt,
+      system: enhancedSystemPrompt + scenePlanSection,
       messages: initialMessages,
       
     });

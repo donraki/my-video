@@ -23,6 +23,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import * as THREE from "three";
+import { CameraRig, ParticleField, ProductStage, KineticText, MaskReveal, ZoomTransition, WhipTransition, MOTION_PRESETS, useStagger } from "./motion-engine";
 
 export interface CompilationResult {
   Component: React.ComponentType | null;
@@ -201,6 +202,15 @@ export function compileCode(code: string): CompilationResult {
       "wipe",
       "flip",
       "clockWipe",
+      "CameraRig",
+      "ParticleField",
+      "ProductStage",
+      "KineticText",
+      "MaskReveal",
+      "ZoomTransition",
+      "WhipTransition",
+      "MOTION_PRESETS",
+      "useStagger",
       wrappedCode,
     );
 
@@ -247,6 +257,15 @@ export function compileCode(code: string): CompilationResult {
       wipe,
       flip,
       clockWipe,
+      CameraRig,
+      ParticleField,
+      ProductStage,
+      KineticText,
+      MaskReveal,
+      ZoomTransition,
+      WhipTransition,
+      MOTION_PRESETS,
+      useStagger,
     );
 
     if (typeof Component !== "function") {
