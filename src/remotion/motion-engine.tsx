@@ -162,7 +162,7 @@ export const ProductStage: React.FC<{
   lightSweep = true,
   floatIntensity = 8,
   entranceDelay = 0,
-  objectFit = "cover",
+  objectFit = "contain",
   style,
 }) => {
   const frame = useCurrentFrame();
@@ -200,8 +200,8 @@ export const ProductStage: React.FC<{
           height: "100%",
           borderRadius,
           overflow: "hidden",
-          boxShadow: shadow
-            ? `0 28px 65px rgba(0, 0, 0, 0.55), 0 0 50px ${glowColor}`
+          filter: shadow
+            ? `drop-shadow(0 22px 35px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 28px ${glowColor})`
             : undefined,
         }}
       >
