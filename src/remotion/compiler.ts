@@ -33,6 +33,11 @@ export interface CompilationResult {
 // Strip imports and extract component body from LLM-generated code
 // Safety layer in case LLM includes full ES6 syntax despite instructions
 function extractComponentBody(code: string): string {
+  // Strip accidental imports of built-in Motion Engine helpers from any module
+  cleaned = cleaned.replace(
+    /import\s*\{[^}]*(?:CameraRig|ParticleField|ProductStage|KineticText|MaskReveal|ZoomTransition|WhipTransition|MOTION_PRESETS|useStagger)[^}]*\}\s*from\s*["'][^"']+["'];?/g,
+    "",
+  );
   // Strip all import statements (handles multi-line imports with newlines in braces)
   let cleaned = code;
 

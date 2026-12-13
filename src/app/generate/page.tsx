@@ -193,8 +193,8 @@ function GeneratePageContent() {
     (generatedCode: string, summary?: string, metadata?: AssistantMetadata) => {
       const content =
         summary || "Generated your animation, any follow up edits?";
-      addAssistantMessage(content, generatedCode, metadata);
       markAsAiGenerated();
+      addAssistantMessage(content, generatedCode, metadata);
     },
     [addAssistantMessage, markAsAiGenerated],
   );

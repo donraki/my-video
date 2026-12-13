@@ -94,7 +94,7 @@ export function useAutoCorrection({
         compilationError,
       );
 
-      onAddErrorMessage(`Compilation error: ${compilationError}`, "validation");
+      if (nextAttempt >= maxAttempts) { onAddErrorMessage(`Compilation error: ${compilationError}`, "validation"); }
       onTriggerCorrection("Fix the compilation error", {
         error: compilationError,
         attemptNumber: nextAttempt,
