@@ -366,6 +366,9 @@ export async function POST(req: Request) {
     errorCorrection,
     previouslyUsedSkills = [],
     frameImages,
+    aspectRatio = "16:9",
+    durationInFrames = 150,
+    fps = 30,
   }: GenerateRequest = await req.json();
 
   const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;

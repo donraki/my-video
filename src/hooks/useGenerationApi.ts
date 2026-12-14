@@ -90,6 +90,9 @@ export function useGenerationApi(): UseGenerationApiReturn {
         hasManualEdits,
         errorCorrection,
         frameImages,
+        aspectRatio = "16:9",
+        durationInFrames = 150,
+        fps = 30,
       } = context;
 
       const {
