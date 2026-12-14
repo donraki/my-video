@@ -36,6 +36,7 @@ function GeneratePageContent() {
     initialDurationParam > 0 ? initialDurationParam * 30 : examples[0]?.durationInFrames || 150,
   );
   const [fps, setFps] = useState(examples[0]?.fps || 30);
+  const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16" | "1:1">("16:9");
   const [currentFrame, setCurrentFrame] = useState(0);
   const [isStreaming, setIsStreaming] = useState(willAutoStart);
   const [streamPhase, setStreamPhase] = useState<StreamPhase>(
@@ -293,6 +294,7 @@ function GeneratePageContent() {
           fps={fps}
           durationInFrames={durationInFrames}
           currentFrame={currentFrame}
+          aspectRatio={aspectRatio}
         />
 
         {/* Main content area */}
@@ -321,6 +323,8 @@ function GeneratePageContent() {
                 code={code}
                 onRuntimeError={handleRuntimeError}
                 onFrameChange={setCurrentFrame}
+                aspectRatio={aspectRatio}
+                onAspectRatioChange={setAspectRatio}
               />
             }
           />

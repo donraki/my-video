@@ -77,6 +77,7 @@ interface ChatSidebarProps {
   fps?: number;
   durationInFrames?: number;
   currentFrame?: number;
+  aspectRatio?: "16:9" | "9:16" | "1:1";
 }
 
 export const ChatSidebar = forwardRef<ChatSidebarRef, ChatSidebarProps>(
@@ -107,6 +108,7 @@ export const ChatSidebar = forwardRef<ChatSidebarRef, ChatSidebarProps>(
       fps = 30,
       durationInFrames = 150,
       currentFrame = 0,
+      aspectRatio = "16:9",
     },
     ref,
   ) {
@@ -140,6 +142,9 @@ export const ChatSidebar = forwardRef<ChatSidebarRef, ChatSidebarProps>(
           hasManualEdits,
           errorCorrection,
           frameImages: options?.attachedImages,
+          aspectRatio,
+          durationInFrames,
+          fps,
           ...(options?.attachedImages && options.attachedImages.length > 0 && typeof window !== "undefined"
             ? (() => {
                 (window as any).__VIDCODY_UPLOADED_IMAGES__ = options.attachedImages;

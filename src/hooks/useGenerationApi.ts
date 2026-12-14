@@ -53,6 +53,9 @@ interface GenerationContext {
   hasManualEdits: boolean;
   errorCorrection?: ErrorCorrectionContext;
   frameImages?: string[];
+  aspectRatio?: "16:9" | "9:16" | "1:1";
+  durationInFrames?: number;
+  fps?: number;
 }
 
 interface UseGenerationApiReturn {
@@ -124,6 +127,9 @@ export function useGenerationApi(): UseGenerationApiReturn {
             hasManualEdits,
             errorCorrection,
             frameImages,
+            aspectRatio,
+            durationInFrames,
+            fps,
           }),
         });
 

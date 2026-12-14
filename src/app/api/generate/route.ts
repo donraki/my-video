@@ -338,6 +338,9 @@ interface GenerateRequest {
   previouslyUsedSkills?: string[];
   /** Base64 image data URLs for visual context */
   frameImages?: string[];
+  aspectRatio?: "16:9" | "9:16" | "1:1";
+  durationInFrames?: number;
+  fps?: number;
 }
 
 interface GenerateResponse {
@@ -669,32 +672,65 @@ Analyze the request and decide: use targeted edits (type: "edit") for small chan
       },
     ];
 
-    // STAGE 1: Creative Director / Smart Scene Planner (Structured JSON Plan)
+    // STAGE 1: AI Creative Director / Storyboard Planner (Frame-Accurate JSON Plan)
     let scenePlanSection = "";
+    const safeFps = Math.max(1, Math.min(60, Number(fps) || 30));
+    const safeTotalFrames = Math.max(30, Math.min(1800, Number(durationInFrames) || 150));
+    const durationSec = Number((safeTotalFrames / safeFps).toFixed(2));
+    const dimensionsLabel =
+      aspectRatio === "9:16"
+        ? "1080x1920 (Vertical 9:16)"
+        : aspectRatio === "1:1"
+          ? "1080x1080 (Square 1:1)"
+          : "1920x1080 (Landscape 16:9)";
+
     try {
       const ScenePlanSchema = z.object({
         creativeConcept: z.string(),
         category: z.string(),
+        targetPlatform: z.string(),
         visualRhythm: z.enum(["energetic", "cinematic", "luxury", "playful", "corporate"]),
         palette: z.object({
           backgroundPrimary: z.string(),
           backgroundSecondary: z.string(),
           accent: z.string(),
           textPrimary: z.string(),
+          textSecondary: z.string(),
         }),
-        scenes: z.array(
-          z.object({
-            sceneNumber: z.number(),
-            purpose: z.string(),
-            durationRatio: z.number(),
-            cameraMovement: z.string(),
-            transitionIn: z.enum(["MaskReveal", "ZoomTransition", "WhipTransition", "fade"]),
-            kineticTextStyle: z.enum(["mask-up", "pop-words", "slide-in", "scale-impact"]),
-            headline: z.string(),
-            subheadline: z.string(),
-            visualElements: z.string(),
-          })
-        ).min(2).max(5),
+        scenes: z
+          .array(
+            z.object({
+              sceneNumber: z.number(),
+              purpose: z.string(),
+              layoutArchetype: z.enum([
+                "hero-product-center",
+                "split-screen",
+                "full-kinetic-typography",
+                "floating-ingredients-composition",
+                "device-showcase",
+                "product-closeup",
+                "combo-cta-finale",
+              ]),
+              startFrame: z.number().int(),
+              endFrame: z.number().int(),
+              layers: z.object({
+                background: z.string(),
+                midground: z.string(),
+                foregroundHero: z.string(),
+                typographyZone: z.enum(["top", "center", "bottom", "split"]),
+              }),
+              cameraMovement: z.string(),
+              transitionIn: z.enum(["MaskReveal", "ZoomTransition", "WhipTransition", "fade"]),
+              typographyStyle: z.enum(["mask-up", "pop-words", "slide-in", "scale-impact"]),
+              headline: z.string(),
+              subheadline: z.string(),
+              visualAssets: z.array(z.string()),
+              audioCue: z.string(),
+            }),
+          )
+          .min(2)
+          .max(6),
+        endingCta: z.string(),
       });
 
       const plannerMessages: Array<{
@@ -706,7 +742,19 @@ Analyze the request and decide: use targeted edits (type: "edit") for small chan
           content: [
             {
               type: "text",
-              text: `Act as an award-winning Motion Graphics Creative Director. Analyze this request and attached image (if any) to design a cohesive, visually diverse multi-scene storyboard plan. Ensure durationRatio values sum to 1.0, vary cameraMovement, transitionIn, and kineticTextStyle across scenes, and write 100% domain-authentic copy in the user's language.\n\nUser Request: ${prompt}`,
+              text: `Act as an award-winning Motion Graphics Creative Director. Design a structured JSON Scene Plan for this video project.
+EXPLICIT VIDEO SPECIFICATIONS (MUST RESPECT):
+- Aspect Ratio: ${aspectRatio} (${dimensionsLabel})
+- Total Duration: ${safeTotalFrames} frames at ${safeFps} FPS (${durationSec} seconds)
+- Uploaded Images Count: ${hasImages ? frameImages.length : 0} ${hasImages ? `(available tokens: ${frameImages.map((_, i) => `__UPLOADED_IMAGE_${i}__`).join(", ")})` : "(none)"}
+
+CREATIVE DIRECTION RULES:
+1. Frame Accuracy: Scene 1 MUST start at startFrame: 0. Each subsequent scene startFrame MUST equal the previous scene endFrame. The final scene MUST end at endFrame: ${safeTotalFrames}. Short punchy scenes are allowed when pacing demands it.
+2. Visual Diversity: Vary layoutArchetype, cameraMovement, transitionIn, and typographyStyle thoughtfully across scenes to prevent visual monotony, repeating a layout only if it intentionally serves the narrative.
+3. Domain Authenticity: Write 100% category-authentic copy matching the user's language and product/topic.
+4. Spatial Composition: Tailor typographyZone and layer placement specifically for ${aspectRatio} so text never collides with hero visuals.
+
+User Request: ${prompt}`,
             },
             ...(hasImages ? frameImages.map((img) => ({ type: "image" as const, image: img })) : []),
           ],
@@ -719,10 +767,69 @@ Analyze the request and decide: use targeted edits (type: "edit") for small chan
         messages: plannerMessages,
       });
 
-      scenePlanSection = `\n\n## CREATIVE DIRECTOR SCENE PLAN (FOLLOW THIS STORYBOARD CLOSELY):\n${JSON.stringify(planResult.object, null, 2)}`;
-      console.log("Creative Director Scene Plan generated:", planResult.object.creativeConcept);
+      // Programmatic Validation & Frame Normalization (startFrame / endFrame as primary source of truth)
+      const rawPlan = planResult.object;
+      const rawScenes = rawPlan.scenes;
+      const totalRawSpan = rawScenes.reduce(
+        (acc, s) => acc + Math.max(1, s.endFrame - s.startFrame),
+        0,
+      );
+
+      let cursorFrame = 0;
+      const normalizedScenes = rawScenes.map((scene, index) => {
+        const isLast = index === rawScenes.length - 1;
+        const rawSpan = Math.max(1, scene.endFrame - scene.startFrame);
+        const scaledSpan = Math.max(
+          1,
+          Math.round((rawSpan / Math.max(1, totalRawSpan)) * safeTotalFrames),
+        );
+        const startFrame = cursorFrame;
+        const endFrame = isLast
+          ? safeTotalFrames
+          : Math.min(safeTotalFrames - (rawScenes.length - 1 - index), startFrame + scaledSpan);
+        cursorFrame = endFrame;
+
+        const startRatio = Number((startFrame / safeTotalFrames).toFixed(4));
+        const endRatio = Number((endFrame / safeTotalFrames).toFixed(4));
+
+        return {
+          ...scene,
+          sceneNumber: index + 1,
+          startFrame,
+          endFrame,
+          durationInFrames: endFrame - startFrame,
+          startRatio,
+          endRatio,
+        };
+      });
+
+      const validatedPlan = {
+        ...rawPlan,
+        aspectRatio,
+        dimensions: dimensionsLabel,
+        fps: safeFps,
+        totalDurationInFrames: safeTotalFrames,
+        totalDurationSeconds: durationSec,
+        scenes: normalizedScenes,
+      };
+
+      scenePlanSection = `\n\n## APPROVED CREATIVE DIRECTOR SCENE PLAN (STAGE A OUTPUT - FOLLOW THIS EXACT SCHEDULE & COMPOSITION):\n${JSON.stringify(validatedPlan, null, 2)}\n\nCRITICAL EXECUTION RULES FOR STAGE B:\n- Respect the explicit user aspectRatio (${aspectRatio} - ${dimensionsLabel}) and total duration (${safeTotalFrames} frames).\n- Use the exact startFrame and endFrame from each scene in the Scene Plan above.\n- Ensure the final scene remains fully visible at 100% opacity until frame ${safeTotalFrames} with zero blank or black frames.`;
+
+      console.log(
+        "[AI Creative Director] Scene Plan approved:",
+        JSON.stringify({
+          concept: validatedPlan.creativeConcept,
+          aspectRatio: validatedPlan.aspectRatio,
+          totalFrames: validatedPlan.totalDurationInFrames,
+          sceneCount: validatedPlan.scenes.length,
+        }),
+      );
     } catch (planErr) {
-      console.warn("Scene planner fallback to direct generation:", planErr);
+      console.error(
+        "[AI Creative Director] Stage A planning failed; falling back to direct code generation. Reason:",
+        planErr instanceof Error ? planErr.stack || planErr.message : planErr,
+      );
+      scenePlanSection = `\n\n## VIDEO SPECIFICATIONS:\n- Explicit Aspect Ratio: ${aspectRatio} (${dimensionsLabel})\n- Total Duration: ${safeTotalFrames} frames at ${safeFps} FPS (${durationSec}s)\n- Ensure all scenes cover frames 0 to ${safeTotalFrames} completely with no black frames at the end.`;
     }
 
     const result = streamText({

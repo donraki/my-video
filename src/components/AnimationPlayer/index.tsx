@@ -36,6 +36,8 @@ interface AnimationPlayerProps {
   code: string;
   onRuntimeError?: (error: string) => void;
   onFrameChange?: (frame: number) => void;
+  aspectRatio?: "16:9" | "9:16" | "1:1";
+  onAspectRatioChange?: (ratio: "16:9" | "9:16" | "1:1") => void;
 }
 
 export const AnimationPlayer: React.FC<AnimationPlayerProps> = ({
@@ -51,9 +53,16 @@ export const AnimationPlayer: React.FC<AnimationPlayerProps> = ({
   code,
   onRuntimeError,
   onFrameChange,
+  aspectRatio: controlledAspectRatio,
+  onAspectRatioChange,
 }) => {
   const playerRef = useRef<PlayerRef>(null);
-  const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16" | "1:1">("16:9");
+  const [internalAspectRatio, setInternalAspectRatio] = useState<"16:9" | "9:16" | "1:1">("16:9");
+  const aspectRatio = controlledAspectRatio ?? internalAspectRatio;
+  const setAspectRatio = (ratio: "16:9" | "9:16" | "1:1") => {
+    setInternalAspectRatio(ratio);
+    onAspectRatioChange?.(ratio);
+  };
   const dimensions = aspectRatio === "9:16" ? { width: 1080, height: 1920 } : aspectRatio === "1:1" ? { width: 1080, height: 1080 } : { width: 1920, height: 1080 };
 
   // Listen for runtime errors from the Player's error boundary
