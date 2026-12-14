@@ -23,11 +23,14 @@ import {
   useVideoConfig,
 } from "remotion";
 import * as THREE from "three";
+import { runQualityGate, type QualityIssue } from "./quality-guard";
 import { CameraRig, ParallaxScene, ParticleField, ProductStage, ProductReveal, FloatingProductComposition, SmartphoneShowcase, KineticText, WordReveal, TextMaskReveal, AnimatedCounter, MaskReveal, ShapeWipeTransition, ZoomTransition, WhipTransition, LightSweep, BackgroundGrid, MOTION_PRESETS, useStagger } from "./motion-engine";
 
 export interface CompilationResult {
   Component: React.ComponentType | null;
   error: string | null;
+  warnings?: QualityIssue[];
+  requiresVisualFrameCheck?: boolean;
 }
 
 // Strip imports and extract component body from LLM-generated code
@@ -122,7 +125,25 @@ export function compileCode(code: string): CompilationResult {
 
   try {
     const resolvedCode = resolveUploadedAssets(code);
-    const componentBody = extractComponentBody(resolvedCode);
+    const hasUploadedImages =
+      typeof window !== "undefined" &&
+      Array.isArray((window as any).__VIDCODY_UPLOADED_IMAGES__) &&
+      (window as any).__VIDCODY_UPLOADED_IMAGES__.length > 0;
+    const gateReport = runQualityGate(resolvedCode, { hasUploadedImages });
+    const unfixedErrors = gateReport.issues.filter((i) => i.severity === "error" && !i.autoFixed);
+    if (unfixedErrors.length > 0) {
+      return {
+        Component: null,
+        error: unfixedErrors.map((e) => e.message).join(" | "),
+        warnings: gateReport.issues.filter((i) => i.severity === "warning"),
+        requiresVisualFrameCheck: gateReport.requiresVisualFrameCheck,
+      };
+    }
+    const warnings = gateReport.issues.filter((i) => i.severity === "warning");
+    if (warnings.length > 0) {
+      console.warn("[Quality Gate Warnings - Visual frame inspection recommended]:", warnings);
+    }
+    const componentBody = extractComponentBody(gateReport.sanitizedCode);
     const wrappedSource = `const DynamicAnimation = () => {\n${componentBody}\n};`;
 
     const transpiled = Babel.transform(wrappedSource, {
@@ -300,7 +321,7 @@ export function compileCode(code: string): CompilationResult {
       };
     }
 
-    return { Component, error: null };
+    return { Component, error: null, warnings, requiresVisualFrameCheck: gateReport.requiresVisualFrameCheck };
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown compilation error";

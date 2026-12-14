@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { renderMediaOnWeb } from "@remotion/web-renderer";
 import { resolveUploadedAssets } from "../remotion/compiler";
+import { runQualityGate } from "../remotion/quality-guard";
 
 export type State =
   | { status: "init" }
@@ -94,6 +95,18 @@ export const useRendering = (inputProps: {
 
     try {
       const resolvedCode = resolveUploadedAssets(inputProps.code || "");
+      const hasUploadedImages =
+        typeof window !== "undefined" &&
+        Array.isArray((window as any).__VIDCODY_UPLOADED_IMAGES__) &&
+        (window as any).__VIDCODY_UPLOADED_IMAGES__.length > 0;
+      const gateReport = runQualityGate(resolvedCode, {
+        hasUploadedImages,
+        totalFrames: inputProps.durationInFrames,
+      });
+      const blockingErrors = gateReport.issues.filter((i) => i.severity === "error" && !i.autoFixed);
+      if (blockingErrors.length > 0) {
+        throw new Error(blockingErrors.map((e) => e.message).join(" | "));
+      }
       const imageSources = extractImageSources(resolvedCode);
       if (imageSources.length > 0) {
         await Promise.all(imageSources.map(preloadAndVerifyImage));
