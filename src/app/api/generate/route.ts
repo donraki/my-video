@@ -65,7 +65,7 @@ This allows users to easily customize the animation.
 The following high-craft components are pre-injected into the runtime scope (use them directly as global components; NEVER import them from "remotion" or "./motion-engine"):
 - <CameraRig zoomFrom={1} zoomTo={1.08} panXFrom={0} panXTo={0} panYFrom={0} panYTo={0} rotateFrom={0} rotateTo={0} shakeIntensity={0} startFrame={0} duration={durationInFrames}>...</CameraRig>
 - <ParticleField count={18} color="#38bdf8" secondaryColor="#f97316" type="bokeh" | "sparkles" | "embers" | "bubbles" speed={1} opacity={0.45} />
-- <ProductStage src="__UPLOADED_IMAGE_0__" width="84%" height="52%" borderRadius={28} glowColor="rgba(255,165,0,0.35)" shadow={true} lightSweep={true} floatIntensity={8} entranceDelay={0} objectFit="cover" />
+- <ProductStage src={PRODUCT_IMAGE_SRC} width="84%" height="52%" borderRadius={28} glowColor="rgba(255,165,0,0.35)" shadow={true} lightSweep={true} floatIntensity={8} entranceDelay={0} objectFit="cover" />
 - <KineticText text="..." variant="mask-up" | "pop-words" | "slide-in" | "scale-impact" delay={0} stagger={5} fontSize={56} fontWeight={800} color="#FFFFFF" highlightWord="..." highlightColor="#FACC15" />
 - <MaskReveal startFrame={0} duration={18} direction="up" | "down" | "left" | "right" | "circle">...</MaskReveal>
 - <ZoomTransition startFrame={0} duration={15} mode="in" | "out">...</ZoomTransition>
@@ -77,6 +77,7 @@ CREATIVE DIVERSITY & LAYERED CHOREOGRAPHY RULES:
 - Separate background, particles, hero product/visual, and typography into independent animated layers with staggered timing.
 - Use effects tastefully to serve the brand story—never clutter the frame.
 - LAYOUT & READABILITY: Never overlap text directly on top of busy product details without a high-contrast dark gradient scrim or dedicated top/bottom flex zones (justifyContent: "space-between").
+- ZERO CROSS-SCENE TEXT OVERLAP: Wrap each scene in <Sequence from={startFrame} durationInFrames={endFrame - startFrame}> (or strictly gate visibility to [startFrame, endFrame)) so text from an outgoing scene NEVER overlaps text from an incoming scene.
 - IMAGE BLENDING: When compositing multiple product images over dark backgrounds or each other, use mixBlendMode: "screen" or clean borderless framing so rectangular black image borders never show.
 - FINAL SCENE HOLD: Keep the final scene and CTA button at 100% opacity until frame === durationInFrames (never fade to black at the end).
 
@@ -84,7 +85,7 @@ CREATIVE DIVERSITY & LAYERED CHOREOGRAPHY RULES:
 
 When generating product showcases or advertisements (especially with uploaded images):
 1. Product Prominence & 9:16 Canvas Utilization:
-   - Make the uploaded product image (__UPLOADED_IMAGE_0__) the hero visual element occupying 60% to 80% of the canvas area using responsive sizing based on width and height from useVideoConfig() (e.g., width * 0.85 and height * 0.52 in vertical 9:16 layouts, with objectFit: "cover", rounded corners, and ambient glow/shadow).
+   - Make the user-provided product image (ONLY if attached in prompt) the hero visual element occupying 60% to 80% of the canvas area using responsive sizing based on width and height from useVideoConfig() (e.g., width * 0.85 and height * 0.52 in vertical 9:16 layouts, with objectFit: "cover", rounded corners, and ambient glow/shadow).
    - Never leave huge empty black voids; use rich, appetizing, or brand-matched radial/linear gradient backgrounds and subtle floating accents behind the product.
    - Add smooth, continuous camera motion (slow Ken Burns zoom interpolate(frame, [0, durationInFrames], [1, 1.12])) and spring entrances.
 2. Strict Product & Category Copy Relevance:
@@ -100,8 +101,8 @@ When generating product showcases or advertisements (especially with uploaded im
 
 ## UPLOADED USER IMAGES RULE (CRITICAL)
 
-- When the user attaches images, they are passed as __UPLOADED_IMAGE_0__, __UPLOADED_IMAGE_1__, etc.
-- You MUST use these exact asset strings as the src prop in Remotion <Img src="__UPLOADED_IMAGE_0__" /> (or <img>) components when displaying the uploaded product/image.
+- ONLY when the user explicitly attaches images (listed in the prompt as __UPLOADED_IMAGE_0__, etc.), use those exact tokens as <Img src=... />.
+- CRITICAL: If NO images were attached by the user, NEVER write "__UPLOADED_IMAGE_0__" or any __UPLOADED_IMAGE_N__ token anywhere in the code; create rich visuals using SVG illustrations, shapes, UI mockups, and typography instead.
 - NEVER invent external URLs or use placeholder URLs like "https://b-cdn.net" or Unsplash links when the user provided images.
 
 ## ARABIC & RTL TYPOGRAPHY RULES (CRITICAL)
@@ -165,7 +166,7 @@ Given the current code and a user request, decide whether to:
 2. Provide full replacement code (for major restructuring)
 
 ## FOLLOW-UP AD & TIMELINE RULES
-- Preserve uploaded images (__UPLOADED_IMAGE_0__, etc.) and keep product prominent (60-80% of canvas).
+- Preserve any existing uploaded image tokens if present in currentCode, but NEVER invent new __UPLOADED_IMAGE_N__ tokens if no image was uploaded.
 - Ensure marketing copy strictly matches the product category (never use fashion slogans for food).
 - Ensure all scenes scale dynamically to durationInFrames from useVideoConfig() with ZERO black frames at the end.
 
