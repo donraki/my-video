@@ -7,23 +7,40 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import {
+  MOTION_PRESETS,
+  useStagger,
+  KineticText,
+  WordReveal,
+  TextMaskReveal,
+  AnimatedCounter,
+  MaskReveal,
+  ShapeWipeTransition,
+  ZoomTransition,
+  WhipTransition,
+  LightSweep,
+  BackgroundGrid,
+} from "./motion-primitives";
+
+export {
+  MOTION_PRESETS,
+  useStagger,
+  KineticText,
+  WordReveal,
+  TextMaskReveal,
+  AnimatedCounter,
+  MaskReveal,
+  ShapeWipeTransition,
+  ZoomTransition,
+  WhipTransition,
+  LightSweep,
+  BackgroundGrid,
+};
 
 const CLAMP = {
   extrapolateLeft: "clamp" as const,
   extrapolateRight: "clamp" as const,
 };
-
-export const MOTION_PRESETS = {
-  snappy: { damping: 14, stiffness: 160, mass: 0.8 },
-  bouncy: { damping: 10, stiffness: 130, mass: 0.9 },
-  smooth: { damping: 20, stiffness: 90, mass: 1 },
-  dramatic: { damping: 16, stiffness: 75, mass: 1.2 },
-} as const;
-
-export function useStagger(index: number, delayPerItem = 6, startFrame = 0): number {
-  const frame = useCurrentFrame();
-  return Math.max(0, frame - startFrame - index * delayPerItem);
-}
 
 export const CameraRig: React.FC<{
   children: React.ReactNode;
@@ -59,10 +76,10 @@ export const CameraRig: React.FC<{
   const total = Math.max(1, duration ?? durationInFrames - startFrame);
   const local = Math.max(0, Math.min(total, frame - startFrame));
 
-  const scale = interpolate(local, [0, total], [zoomFrom, zoomTo], CLAMP);
-  const tx = interpolate(local, [0, total], [panXFrom, panXTo], CLAMP);
-  const ty = interpolate(local, [0, total], [panYFrom, panYTo], CLAMP);
-  const rot = interpolate(local, [0, total], [rotateFrom, rotateTo], CLAMP);
+  const scale = interpolate(local, Array(0, total), Array(zoomFrom, zoomTo), CLAMP);
+  const tx = interpolate(local, Array(0, total), Array(panXFrom, panXTo), CLAMP);
+  const ty = interpolate(local, Array(0, total), Array(panYFrom, panYTo), CLAMP);
+  const rot = interpolate(local, Array(0, total), Array(rotateFrom, rotateTo), CLAMP);
 
   const shakeX = shakeIntensity > 0 ? Math.sin(frame * 1.7) * shakeIntensity : 0;
   const shakeY = shakeIntensity > 0 ? Math.cos(frame * 2.3) * shakeIntensity : 0;
@@ -77,6 +94,37 @@ export const CameraRig: React.FC<{
       }}
     >
       {children}
+    </AbsoluteFill>
+  );
+};
+
+export const ParallaxScene: React.FC<{
+  backgroundLayer: React.ReactNode;
+  midgroundLayer?: React.ReactNode;
+  foregroundLayer: React.ReactNode;
+  depthStrength?: number;
+}> = ({ backgroundLayer, midgroundLayer, foregroundLayer, depthStrength = 28 }) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const total = Math.max(1, durationInFrames);
+
+  const bgX = interpolate(frame, Array(0, total), Array(-depthStrength * 0.35, depthStrength * 0.35), CLAMP);
+  const midX = interpolate(frame, Array(0, total), Array(depthStrength * 0.65, -depthStrength * 0.65), CLAMP);
+  const fgX = interpolate(frame, Array(0, total), Array(-depthStrength * 1.15, depthStrength * 1.15), CLAMP);
+
+  return (
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <AbsoluteFill style={{ transform: `translate3d(${bgX}px, 0, 0) scale(1.06)` }}>
+        {backgroundLayer}
+      </AbsoluteFill>
+      {midgroundLayer && (
+        <AbsoluteFill style={{ transform: `translate3d(${midX}px, 0, 0)` }}>
+          {midgroundLayer}
+        </AbsoluteFill>
+      )}
+      <AbsoluteFill style={{ transform: `translate3d(${fgX}px, 0, 0)` }}>
+        {foregroundLayer}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
@@ -241,163 +289,163 @@ export const ProductStage: React.FC<{
   );
 };
 
-export const KineticText: React.FC<{
-  text: string;
-  variant?: "mask-up" | "pop-words" | "slide-in" | "scale-impact";
+export const ProductReveal: React.FC<{
+  src: string;
+  revealDirection?: "up" | "circle" | "zoom";
   delay?: number;
-  stagger?: number;
-  fontSize?: number;
-  fontWeight?: number | string;
-  color?: string;
-  highlightWord?: string;
-  highlightColor?: string;
-  align?: "center" | "right" | "left";
-  style?: React.CSSProperties;
+  width?: number | string;
+  height?: number | string;
+  glowColor?: string;
 }> = ({
-  text,
-  variant = "pop-words",
+  src,
+  revealDirection = "zoom",
   delay = 0,
-  stagger = 5,
-  fontSize = 56,
-  fontWeight = 800,
-  color = "#FFFFFF",
-  highlightWord,
-  highlightColor = "#FACC15",
-  align = "center",
-  style,
+  width = "80%",
+  height = "50%",
+  glowColor = "rgba(250, 204, 21, 0.4)",
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-
-  const isArabic = /[\u0600-\u06FF]/.test(text);
-  const words = text.split(/\s+/).filter(Boolean);
+  const local = Math.max(0, frame - delay);
+  const prog = spring({ frame: local, fps, config: MOTION_PRESETS.bouncy });
+  const rot = interpolate(prog, Array(0, 1), Array(-8, 0), CLAMP);
 
   return (
-    <div
+    <ProductStage
+      src={src}
+      width={width}
+      height={height}
+      glowColor={glowColor}
+      entranceDelay={delay}
       style={{
-        display: "flex",
-        flexWrap: "wrap",
-        justifyContent:
-          align === "center" ? "center" : align === "right" ? "flex-end" : "flex-start",
-        gap: Math.round(fontSize * 0.28),
-        direction: isArabic ? "rtl" : "ltr",
-        fontFamily: isArabic ? "'Cairo', 'Tajawal', sans-serif" : "Inter, sans-serif",
-        fontSize,
-        fontWeight,
-        lineHeight: 1.25,
-        textAlign: align,
-        ...style,
+        transform:
+          revealDirection === "zoom"
+            ? `scale(${0.65 + prog * 0.35}) rotate(${rot}deg)`
+            : undefined,
       }}
-    >
-      {words.map((word, idx) => {
-        const local = Math.max(0, frame - delay - idx * stagger);
-        const prog = spring({
-          frame: local,
-          fps,
-          config: variant === "scale-impact" ? MOTION_PRESETS.bouncy : MOTION_PRESETS.snappy,
-        });
+    />
+  );
+};
 
-        const isHighlighted =
-          highlightWord && word.toLowerCase().includes(highlightWord.toLowerCase());
+export const FloatingProductComposition: React.FC<{
+  items: Array<{
+    src: string;
+    x?: string;
+    y?: string;
+    scale?: number;
+    rotateDeg?: number;
+    delay?: number;
+    zIndex?: number;
+  }>;
+  glowColor?: string;
+}> = ({ items, glowColor = "rgba(249, 115, 22, 0.35)" }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
 
-        let transform = "none";
-        if (variant === "mask-up") {
-          transform = `translateY(${(1 - prog) * 100}%)`;
-        } else if (variant === "pop-words") {
-          transform = `translateY(${(1 - prog) * 24}px) scale(${0.75 + prog * 0.25})`;
-        } else if (variant === "slide-in") {
-          const dir = isArabic ? 40 : -40;
-          transform = `translateX(${(1 - prog) * dir}px)`;
-        } else if (variant === "scale-impact") {
-          transform = `scale(${1.45 - prog * 0.45})`;
-        }
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%" }}>
+      {items.map((item, idx) => {
+        const local = Math.max(0, frame - (item.delay ?? idx * 6));
+        const enter = spring({ frame: local, fps, config: MOTION_PRESETS.snappy });
+        const floatY = Math.sin(frame * 0.055 + idx * 1.4) * 10;
+        const baseScale = item.scale ?? 1;
 
         return (
-          <span
+          <div
             key={idx}
             style={{
-              display: "inline-block",
-              overflow: variant === "mask-up" ? "hidden" : undefined,
-              paddingBottom: variant === "mask-up" ? 4 : undefined,
+              position: "absolute",
+              left: item.x ?? "50%",
+              top: item.y ?? "50%",
+              zIndex: item.zIndex ?? idx + 1,
+              width: "56%",
+              height: "46%",
+              transform: `translate(-50%, -50%) translateY(${(1 - enter) * 40 + floatY}px) scale(${enter * baseScale}) rotate(${item.rotateDeg ?? 0}deg)`,
+              opacity: enter,
+              filter: `drop-shadow(0 20px 32px rgba(0,0,0,0.55)) drop-shadow(0 0 22px ${glowColor})`,
             }}
           >
-            <span
-              style={{
-                display: "inline-block",
-                color: isHighlighted ? highlightColor : color,
-                opacity: prog,
-                transform,
-              }}
-            >
-              {word}
-            </span>
-          </span>
+            <Img
+              src={item.src}
+              style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+            />
+          </div>
         );
       })}
     </div>
   );
 };
 
-export const MaskReveal: React.FC<{
-  children: React.ReactNode;
-  startFrame?: number;
-  duration?: number;
-  direction?: "up" | "down" | "left" | "right" | "circle";
-}> = ({ children, startFrame = 0, duration = 18, direction = "up" }) => {
-  const frame = useCurrentFrame();
-  const local = Math.max(0, Math.min(duration, frame - startFrame));
-  const p = interpolate(local, Array(0, Math.max(1, duration)), Array(0, 100), CLAMP);
-
-  let clipPath = `inset(${100 - p}% 0% 0% 0%)`;
-  if (direction === "down") clipPath = `inset(0% 0% ${100 - p}% 0%)`;
-  if (direction === "left") clipPath = `inset(0% 0% 0% ${100 - p}%)`;
-  if (direction === "right") clipPath = `inset(0% ${100 - p}% 0% 0%)`;
-  if (direction === "circle") clipPath = `circle(${p * 0.75}% at 50% 50%)`;
-
-  return <AbsoluteFill style={{ clipPath }}>{children}</AbsoluteFill>;
-};
-
-export const ZoomTransition: React.FC<{
-  children: React.ReactNode;
-  startFrame?: number;
-  duration?: number;
-  mode?: "in" | "out";
-}> = ({ children, startFrame = 0, duration = 15, mode = "in" }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const local = Math.max(0, frame - startFrame);
-  const prog = spring({ frame: local, fps, config: MOTION_PRESETS.snappy });
-
-  const scale =
-    mode === "in"
-      ? interpolate(prog, Array(0, 1), Array(0.82, 1), CLAMP)
-      : interpolate(local, Array(0, Math.max(1, duration)), Array(1, 1.18), CLAMP);
-  const opacity =
-    mode === "in"
-      ? prog
-      : interpolate(local, Array(0, Math.max(1, duration)), Array(1, 0), CLAMP);
-
-  return <AbsoluteFill style={{ transform: `scale(${scale})`, opacity }}>{children}</AbsoluteFill>;
-};
-
-export const WhipTransition: React.FC<{
-  children: React.ReactNode;
-  startFrame?: number;
-  direction?: "left" | "right" | "up" | "down";
-}> = ({ children, startFrame = 0, direction = "left" }) => {
+export const SmartphoneShowcase: React.FC<{
+  children?: React.ReactNode;
+  screenSrc?: string;
+  delay?: number;
+  tiltDeg?: number;
+  frameColor?: string;
+  accentGlow?: string;
+  scale?: number;
+}> = ({
+  children,
+  screenSrc,
+  delay = 0,
+  tiltDeg = 0,
+  frameColor = "#1E293B",
+  accentGlow = "rgba(56, 189, 248, 0.35)",
+  scale = 1,
+}) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
-  const local = Math.max(0, frame - startFrame);
-  const prog = spring({ frame: local, fps, config: MOTION_PRESETS.snappy });
+  const isVertical = height > width;
 
-  const offset =
-    direction === "left"
-      ? `translateX(${(1 - prog) * width}px)`
-      : direction === "right"
-        ? `translateX(${-(1 - prog) * width}px)`
-        : direction === "up"
-          ? `translateY(${(1 - prog) * height}px)`
-          : `translateY(${-(1 - prog) * height}px)`;
+  const local = Math.max(0, frame - delay);
+  const enter = spring({ frame: local, fps, config: MOTION_PRESETS.snappy });
+  const floatY = Math.sin(frame * 0.05) * 7;
 
-  return <AbsoluteFill style={{ transform: offset }}>{children}</AbsoluteFill>;
+  const phoneW = isVertical ? Math.round(width * 0.62) : Math.round(height * 0.44);
+  const phoneH = Math.round(phoneW * 2.02);
+
+  return (
+    <div
+      style={{
+        width: phoneW,
+        height: phoneH,
+        borderRadius: Math.round(phoneW * 0.14),
+        backgroundColor: "#090D16",
+        border: `${Math.max(6, Math.round(phoneW * 0.028))}px solid ${frameColor}`,
+        boxShadow: `0 30px 70px rgba(0,0,0,0.65), 0 0 45px ${accentGlow}`,
+        overflow: "hidden",
+        position: "relative",
+        display: "flex",
+        flexDirection: "column",
+        transform: `translateY(${(1 - enter) * 60 + floatY}px) scale(${(0.85 + enter * 0.15) * scale}) rotate(${tiltDeg}deg)`,
+        opacity: enter,
+      }}
+    >
+      {/* Dynamic Island Notch */}
+      <div
+        style={{
+          position: "absolute",
+          top: 10,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "32%",
+          height: Math.max(14, Math.round(phoneW * 0.045)),
+          borderRadius: 999,
+          backgroundColor: "#000000",
+          zIndex: 20,
+        }}
+      />
+      {/* Screen Content */}
+      <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
+        {screenSrc ? (
+          <Img
+            src={screenSrc}
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+        ) : (
+          children
+        )}
+      </div>
+    </div>
+  );
 };

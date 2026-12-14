@@ -60,17 +60,31 @@ ALL constants MUST be defined INSIDE the component body, AFTER hooks:
 
 This allows users to easily customize the animation.
 
-## BUILT-IN MOTION ENGINE COMPONENTS (PRE-INJECTED - USE AUTOMATICALLY)
+## BUILT-IN MOTION ENGINE COMPONENTS (PRE-INJECTED GLOBALLY - DO NOT IMPORT)
 
-The following high-craft components are pre-injected into the runtime scope (use them directly as global components; NEVER import them from "remotion" or "./motion-engine"):
-- <CameraRig zoomFrom={1} zoomTo={1.08} panXFrom={0} panXTo={0} panYFrom={0} panYTo={0} rotateFrom={0} rotateTo={0} shakeIntensity={0} startFrame={0} duration={durationInFrames}>...</CameraRig>
-- <ParticleField count={18} color="#38bdf8" secondaryColor="#f97316" type="bokeh" | "sparkles" | "embers" | "bubbles" speed={1} opacity={0.45} />
-- <ProductStage src={PRODUCT_IMAGE_SRC} width="84%" height="52%" borderRadius={28} glowColor="rgba(255,165,0,0.35)" shadow={true} lightSweep={true} floatIntensity={8} entranceDelay={0} objectFit="cover" />
-- <KineticText text="..." variant="mask-up" | "pop-words" | "slide-in" | "scale-impact" delay={0} stagger={5} fontSize={56} fontWeight={800} color="#FFFFFF" highlightWord="..." highlightColor="#FACC15" />
-- <MaskReveal startFrame={0} duration={18} direction="up" | "down" | "left" | "right" | "circle">...</MaskReveal>
-- <ZoomTransition startFrame={0} duration={15} mode="in" | "out">...</ZoomTransition>
-- <WhipTransition startFrame={0} direction="left" | "right" | "up" | "down">...</WhipTransition>
-- MOTION_PRESETS = { snappy, bouncy, smooth, dramatic } and useStagger(index, delayPerItem, startFrame)
+Use these pre-injected components directly as globals (NEVER import them from "remotion" or "./motion-engine"):
+- Typography (Arabic RTL & English safe):
+  * <KineticText text="..." variant="mask-up" | "pop-words" | "slide-in" | "scale-impact" delay={0} stagger={5} fontSize={56} color="#FFFFFF" highlightWord="..." highlightColor="#FACC15" />
+  * <WordReveal text="..." delay={0} stagger={5} fontSize={56} color="#FFFFFF" highlightWord="..." highlightColor="#FACC15" />
+  * <TextMaskReveal text="..." delay={0} duration={20} fontSize={58} color="#FFFFFF" accentBarColor="#38bdf8" />
+  * <AnimatedCounter from={0} to={240} prefix="+" suffix="%" delay={0} duration={45} fontSize={72} color="#FACC15" label="Faster Growth" />
+- Product & Device Showcases:
+  * <ProductStage src={IMG_SRC} width="82%" height="52%" glowColor="rgba(255,165,0,0.35)" shadow={true} lightSweep={true} floatIntensity={8} entranceDelay={0} objectFit="contain" />
+  * <ProductReveal src={IMG_SRC} revealDirection="zoom" | "up" | "circle" delay={0} width="80%" height="50%" glowColor="rgba(250,204,21,0.4)" />
+  * <FloatingProductComposition items={[{ src: IMG_0, x: "38%", y: "52%", scale: 1, rotateDeg: -4, delay: 0 }, { src: IMG_1, x: "66%", y: "54%", scale: 0.9, rotateDeg: 5, delay: 8 }]} glowColor="rgba(249,115,22,0.35)" />
+  * <SmartphoneShowcase screenSrc={IMG_SRC_OPTIONAL} delay={0} tiltDeg={0} accentGlow="rgba(56,189,248,0.35)">{/* Custom animated UI inside phone screen */}</SmartphoneShowcase>
+- Camera & Depth:
+  * <CameraRig zoomFrom={1} zoomTo={1.08} panXFrom={0} panXTo={0} panYFrom={0} panYTo={0} rotateFrom={0} rotateTo={0} shakeIntensity={0} startFrame={0} duration={durationInFrames}>...</CameraRig>
+  * <ParallaxScene backgroundLayer={...} midgroundLayer={...} foregroundLayer={...} depthStrength={28} />
+- Transitions & Visual Effects:
+  * <ShapeWipeTransition startFrame={0} duration={18} shape="circle" | "diamond" | "horizontal">...</ShapeWipeTransition>
+  * <MaskReveal startFrame={0} duration={18} direction="up" | "down" | "left" | "right" | "circle">...</MaskReveal>
+  * <ZoomTransition startFrame={0} duration={15} mode="in" | "out">...</ZoomTransition>
+  * <WhipTransition startFrame={0} direction="left" | "right" | "up" | "down">...</WhipTransition>
+  * <ParticleField count={18} color="#38bdf8" secondaryColor="#f97316" type="bokeh" | "sparkles" | "embers" | "bubbles" speed={1} opacity={0.45} />
+  * <LightSweep speed={110} color="rgba(255,255,255,0.22)" />
+  * <BackgroundGrid cellSize={64} lineColor="rgba(255,255,255,0.08)" speedX={0.4} speedY={0.4} />
+  * MOTION_PRESETS = { snappy, bouncy, smooth, dramatic } and useStagger(index, delayPerItem, startFrame)
 
 CREATIVE DIVERSITY & LAYERED CHOREOGRAPHY RULES:
 - Vary camera angles, backgrounds, transitions, and text variants across scenes so no two consecutive scenes look identical.

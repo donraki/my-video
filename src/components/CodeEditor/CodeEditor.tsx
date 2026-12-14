@@ -178,12 +178,22 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
     // Add type declarations for all whitelisted libraries
     ts?.typescriptDefaults?.addExtraLib(
       `declare const CameraRig: React.FC<any>;
+      declare const ParallaxScene: React.FC<any>;
       declare const ParticleField: React.FC<any>;
       declare const ProductStage: React.FC<any>;
+      declare const ProductReveal: React.FC<any>;
+      declare const FloatingProductComposition: React.FC<any>;
+      declare const SmartphoneShowcase: React.FC<any>;
       declare const KineticText: React.FC<any>;
+      declare const WordReveal: React.FC<any>;
+      declare const TextMaskReveal: React.FC<any>;
+      declare const AnimatedCounter: React.FC<any>;
       declare const MaskReveal: React.FC<any>;
+      declare const ShapeWipeTransition: React.FC<any>;
       declare const ZoomTransition: React.FC<any>;
       declare const WhipTransition: React.FC<any>;
+      declare const LightSweep: React.FC<any>;
+      declare const BackgroundGrid: React.FC<any>;
       declare const MOTION_PRESETS: any;
       declare function useStagger(index: number, delayPerItem?: number, startFrame?: number): number;
       declare module 'remotion' {
