@@ -116,6 +116,7 @@ function GeneratePageContent() {
     errorCorrection,
     onTriggerCorrection: useCallback(
       (correctionPrompt: string, context: ErrorCorrectionContext) => {
+        setRuntimeError(null);
         setErrorCorrection(context);
         setPrompt(correctionPrompt);
         // Get attached images from the last user message to include in retry
@@ -211,14 +212,15 @@ function GeneratePageContent() {
 
   const handleStreamingChange = useCallback((streaming: boolean) => {
     setIsStreaming(streaming);
-    // Clear errors when starting a new generation
     if (streaming) {
       setGenerationError(null);
       setRuntimeError(null);
-      // Reset error correction state for fresh retry attempts
       setErrorCorrection(null);
+    } else {
+      setHasGeneratedOnce(true);
+      markAsAiGenerated();
     }
-  }, []);
+  }, [markAsAiGenerated]);
 
   const handleError = useCallback(
     (
