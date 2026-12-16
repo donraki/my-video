@@ -33,56 +33,91 @@ export interface CompilationResult {
   requiresVisualFrameCheck?: boolean;
 }
 
-// Strip imports and extract component body from LLM-generated code
-// Safety layer in case LLM includes full ES6 syntax despite instructions
-function extractComponentBody(code: string): string {
-  // Strip all import statements (handles multi-line imports with newlines in braces)
+// Normalize top-level ES6 imports/exports into a clean module body and resolve the root component name
+function prepareModuleSource(code: string): { moduleCode: string; componentName: string } {
   let cleaned = code;
+
   // Strip accidental imports of built-in Motion Engine helpers from any module
   cleaned = cleaned.replace(
-    /import\\s*\\{[^}]*(?:CameraRig|ParallaxScene|ParticleField|ProductStage|ProductReveal|FloatingProductComposition|SmartphoneShowcase|KineticText|WordReveal|TextMaskReveal|AnimatedCounter|MaskReveal|ShapeWipeTransition|ZoomTransition|WhipTransition|LightSweep|BackgroundGrid|MOTION_PRESETS|useStagger)[^}]*\\}\\s*from\\s*["'][^"']+["'];?/g,
+    /import\s*\{[^}]*(?:CameraRig|ParallaxScene|ParticleField|ProductStage|ProductReveal|FloatingProductComposition|SmartphoneShowcase|KineticText|WordReveal|TextMaskReveal|AnimatedCounter|MaskReveal|ShapeWipeTransition|ZoomTransition|WhipTransition|LightSweep|BackgroundGrid|MOTION_PRESETS|useStagger)[^}]*\}\s*from\s*["'][^"']+["'];?/g,
     "",
   );
 
   // Remove type imports: import type { ... } from "...";
-  cleaned = cleaned.replace(
-    /import\s+type\s*\{[\s\S]*?\}\s*from\s*["'][^"']+["'];?/g,
-    "",
-  );
+  cleaned = cleaned.replace(/import\s+type\s*\{[\s\S]*?\}\s*from\s*["'][^"']+["'];?/g, "");
   // Remove combined default + named imports: import X, { ... } from "...";
-  cleaned = cleaned.replace(
-    /import\s+\w+\s*,\s*\{[\s\S]*?\}\s*from\s*["'][^"']+["'];?/g,
-    "",
-  );
+  cleaned = cleaned.replace(/import\s+\w+\s*,\s*\{[\s\S]*?\}\s*from\s*["'][^"']+["'];?/g, "");
   // Remove multi-line named imports: import { ... } from "...";
-  cleaned = cleaned.replace(
-    /import\s*\{[\s\S]*?\}\s*from\s*["'][^"']+["'];?/g,
-    "",
-  );
+  cleaned = cleaned.replace(/import\s*\{[\s\S]*?\}\s*from\s*["'][^"']+["'];?/g, "");
   // Remove namespace imports: import * as X from "...";
-  cleaned = cleaned.replace(
-    /import\s+\*\s+as\s+\w+\s+from\s*["'][^"']+["'];?/g,
-    "",
-  );
+  cleaned = cleaned.replace(/import\s+\*\s+as\s+\w+\s+from\s*["'][^"']+["'];?/g, "");
   // Remove default imports: import X from "...";
   cleaned = cleaned.replace(/import\s+\w+\s+from\s*["'][^"']+["'];?/g, "");
   // Remove side-effect imports: import "...";
   cleaned = cleaned.replace(/import\s*["'][^"']+["'];?/g, "");
 
-  cleaned = cleaned.trim();
+  let detectedName = "";
 
-  // Extract body from any exported component (supports : React.FC, export function, export default, etc.)
-  const match = cleaned.match(
-    /^([\s\S]*?)export\s+(?:default\s+)?(?:const|function)\s+\w+(?:\s*:\s*[^=]+)?\s*(?:=\s*)?\([^)]*\)\s*(?::\s*[^{]+)?(?:=>)?\s*\{([\s\S]*)\};?\s*$/,
-  );
-
-  if (match) {
-    const helpers = match[1].trim();
-    const body = match[2].trim();
-    return helpers ? `${helpers}\n\n${body}` : body;
+  // 1. Check for standalone default export identifier: export default MyAnimation;
+  const defaultIdentMatch = cleaned.match(/^\s*export\s+default\s+([A-Z][A-Za-z0-9_]*)\s*;?\s*$/m);
+  if (defaultIdentMatch) {
+    detectedName = defaultIdentMatch[1];
+    cleaned = cleaned.replace(/^\s*export\s+default\s+[A-Z][A-Za-z0-9_]*\s*;?\s*$/gm, "");
   }
 
-  return cleaned;
+  // 2. Check for named export list: export { MyAnimation }; or export { MyAnimation as default };
+  const namedListMatch = cleaned.match(/^\s*export\s*\{\s*([A-Z][A-Za-z0-9_]*)(?:\s+as\s+\w+)?\s*\}\s*;?\s*$/m);
+  if (namedListMatch) {
+    if (!detectedName) detectedName = namedListMatch[1];
+    cleaned = cleaned.replace(/^\s*export\s*\{[^}]*\}\s*;?\s*$/gm, "");
+  }
+
+  // 3. Check for inline default export function/const: export default function Name(...) or export default const Name = ...
+  cleaned = cleaned.replace(
+    /^(\s*)export\s+default\s+(function|const)\s+([A-Z][A-Za-z0-9_]*)/gm,
+    (_, indent, kind, name) => {
+      if (!detectedName) detectedName = name;
+      return `${indent}${kind} ${name}`;
+    },
+  );
+
+  // 4. Check for anonymous default export: export default () => { ... } or export default function() { ... }
+  if (/^\s*export\s+default\s+(?:function\s*\(|\()/m.test(cleaned)) {
+    detectedName = "DynamicAnimation";
+    cleaned = cleaned.replace(
+      /^(\s*)export\s+default\s+(?=function\s*\(|\()/m,
+      "$1const DynamicAnimation = ",
+    );
+  }
+
+  // 5. Check for inline named export: export const MyAnimation = ... or export function MyAnimation(...)
+  cleaned = cleaned.replace(
+    /^(\s*)export\s+(const|function)\s+([A-Z][A-Za-z0-9_]*)/gm,
+    (_, indent, kind, name) => {
+      if (!detectedName) detectedName = name;
+      return `${indent}${kind} ${name}`;
+    },
+  );
+
+  // 6. Fallback when component has no export keyword at all
+  if (!detectedName) {
+    if (/\b(?:const|function)\s+MyAnimation\b/.test(cleaned)) {
+      detectedName = "MyAnimation";
+    } else {
+      const topLevelComponents = Array.from(
+        cleaned.matchAll(/^(?:const|function)\s+([A-Z][A-Za-z0-9_]*)\b/gm),
+      ).map((m) => m[1]);
+      detectedName =
+        topLevelComponents.length > 0
+          ? topLevelComponents[topLevelComponents.length - 1]
+          : "MyAnimation";
+    }
+  }
+
+  return {
+    moduleCode: cleaned.trim(),
+    componentName: detectedName,
+  };
 }
 
 export function resolveUploadedAssets(code: string): string {
@@ -143,8 +178,8 @@ export function compileCode(code: string): CompilationResult {
     if (warnings.length > 0) {
       console.warn("[Quality Gate Warnings - Visual frame inspection recommended]:", warnings);
     }
-    const componentBody = extractComponentBody(gateReport.sanitizedCode);
-    const wrappedSource = `const DynamicAnimation = () => {\n${componentBody}\n};`;
+    const { moduleCode, componentName } = prepareModuleSource(gateReport.sanitizedCode);
+    const wrappedSource = moduleCode;
 
     const transpiled = Babel.transform(wrappedSource, {
       presets: ["react", "typescript"],
@@ -183,7 +218,7 @@ export function compileCode(code: string): CompilationResult {
       Img,
     };
 
-    const wrappedCode = `${transpiled.code}\nreturn DynamicAnimation;`;
+    const wrappedCode = `${transpiled.code}\nreturn typeof ${componentName} !== "undefined" ? ${componentName} : null;`;
 
     const createComponent = new Function(
       "React",
