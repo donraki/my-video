@@ -68,7 +68,21 @@ function runTests() {
   assert.equal(exportListRes.error, null, "Named export list should compile cleanly");
   assert.equal(typeof exportListRes.Component, "function");
 
-  console.log("ALL_5_COMPILER_REGRESSION_TESTS_PASSED!");
+  // 6. Duplicate identifier with injected shapes (custom Circle helper)
+  const duplicateIdentRes = compileCode(`
+    import { AbsoluteFill } from "remotion";
+    const Circle: React.FC<{ size: number; color: string }> = ({ size, color }) => (
+      <div style={{ width: size, height: size, borderRadius: "50%", backgroundColor: color }} />
+    );
+    const BadgeAnimation = () => (
+      <AbsoluteFill><Circle size={120} color="#FF6B00" /></AbsoluteFill>
+    );
+    export default BadgeAnimation;
+  `);
+  assert.equal(duplicateIdentRes.error, null, "Custom Circle helper should not collide with injected @remotion/shapes Circle");
+  assert.equal(typeof duplicateIdentRes.Component, "function");
+
+  console.log("ALL_6_COMPILER_REGRESSION_TESTS_PASSED!");
 }
 
 runTests();
